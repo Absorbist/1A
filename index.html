@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 1A - Interactive Lesson</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #0f172a;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        nav h1 { margin: 0; font-size: 1.5rem; }
+        
+        .nav-links button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-left: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-links button:hover, .nav-links button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Vocabulary Grid */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .vocab-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid transparent;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        /* Modal Popup */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none; border: none;
+        }
+
+        .modal-word { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .modal-transcription { color: #64748b; font-style: italic; margin-bottom: 1rem; }
+        .modal-translation { font-weight: bold; color: var(--secondary); font-size: 1.2rem; margin-bottom: 1rem; display: block; }
+        .modal-def { margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .click-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .word-choice {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 0.5rem 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            user-select: none;
+        }
+        .word-choice:hover {
+            background: #e2e8f0;
+        }
+        .word-choice.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .click-gap {
+            display: inline-block;
+            min-width: 120px;
+            padding: 5px 8px;
+            margin: 0 0.15em;
+            border-bottom: 2px dashed #64748b;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            color: #0f172a;
+        }
+        .click-gap.filled {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .modal-examples { background: #f1f5f9; padding: 1rem; border-radius: 8px; }
+        .modal-examples p { margin: 0.5rem 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.5rem; }
+        .modal-examples p:last-child { border-bottom: none; }
+
+        /* Grammar Box */
+        .grammar-box {
+            background: white;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 0 8px 8px 0;
+        }
+        .grammar-box h3 { margin-top: 0; color: var(--secondary); }
+        .grammar-box h4 { color: var(--secondary); margin: 1.5rem 0 0.5rem 0; font-size: 1.1rem; }
+        .grammar-box ul { margin: 1rem 0; padding-left: 1.5rem; }
+        .grammar-box li { margin: 0.8rem 0; }
+        .example-sentence { background: #eef2ff; padding: 0.5rem; border-radius: 4px; margin: 0.5rem 0; font-style: italic; }
+
+        /* Grammar Tabs */
+        .grammar-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover { background: #cbd5e1; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+
+        /* Quiz */
+        .quiz-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        .question { margin-bottom: 1.5rem; }
+        .options label { display: block; margin: 0.5rem 0; cursor: pointer; }
+        .feedback { font-weight: bold; margin-top: 0.5rem; display: none; }
+        .correct { color: green; }
+        .incorrect { color: red; }
+
+        /* Listening Section Styles */
+        .listening-intro {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .listening-intro ul { margin: 0.5rem 0; padding-left: 1.5rem; }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .photo-card {
+            border: 3px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s;
+            position: relative;
+            background: white;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: var(--primary);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-num {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .photo-notes {
+            padding: 0.8rem;
+            background: white;
+            border-top: 2px solid var(--primary);
+        }
+
+        .photo-notes textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .photo-notes textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .audio-player {
+            background: var(--secondary);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .audio-player h3 { margin-top: 0; color: white; }
+        .audio-player ul { margin: 1rem 0; padding-left: 1.5rem; }
+        .audio-player audio { width: 100%; max-width: 500px; margin: 1rem 0; }
+
+        .answer-check {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            font-style: italic;
+        }
+
+        .exercise-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .listening-questions {
+            padding-left: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .listening-questions li {
+            margin: 0.8rem 0;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 4px;
+        }
+
+        /* Answer Key Styles */
+        .answer-key {
+            background: #f0fdf4;
+            border: 2px solid var(--success);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            display: none;
+        }
+
+        .answer-key.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .answer-key h4 {
+            color: var(--success);
+            margin-top: 0;
+        }
+
+        .answer-key-item {
+            margin: 1rem 0;
+            padding: 0.8rem;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .answer-key-item strong {
+            color: var(--primary);
+        }
+
+        .collocation-item {
+            margin: 0.8rem 0;
+            padding: 0.8rem;
+            background: #fef3c7;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .collocation-item strong {
+            color: var(--secondary);
+        }
+
+        .toggle-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: var(--primary);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-btn.secondary { background: #64748b; }
+        .nav-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Speaking Section */
+        .functional-boxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .functional-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        .functional-box.half-agree { border-left: 4px solid var(--accent); }
+        .functional-box.disagree { border-left: 4px solid var(--primary); }
+        .functional-box ul { margin: 0.5rem 0; padding-left: 1.5rem; }
+
+        /* Headings */
+        h2 { border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; margin-top: 2rem; }
+        h3 { margin-top: 1.5rem; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .photo-grid { grid-template-columns: repeat(2, 1fr); }
+            .functional-boxes { grid-template-columns: 1fr; }
+            nav { flex-direction: column; gap: 1rem; }
+            .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        }
+        @media (max-width: 480px) {
+            .photo-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+    <h1>Unit 1A: Family & Personality</h1>
+    <div class="nav-links">
+        <button onclick="showSection('vocab-grammar')" class="active" id="btn-1">Vocab & Grammar</button>
+        <button onclick="showSection('grammar-practice')" id="btn-2">Grammar Practice</button>
+        <button onclick="showSection('listening')" id="btn-3">Listening</button>
+        <button onclick="showSection('speaking')" id="btn-4">Speaking</button>
+        <button onclick="showSection('vocab-practice')" id="btn-5">Vocab Practice</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- SECTION 1: Vocabulary & Grammar -->
+    <div id="vocab-grammar" class="section active">
+        
+        <!-- Vocabulary -->
+        <h2>1. Vocabulary</h2>
+        <p>Click on any word to see the Russian translation and usage examples.</p>
+        
+        <h3>Personality Adjectives</h3>
+        <div class="vocab-grid" id="adj-grid"></div>
+
+        <h3>Useful Phrases & Idioms</h3>
+        <div class="vocab-grid" id="phrase-grid"></div>
+
+        <h3>Additional Vocabulary</h3>
+        <div class="vocab-grid" id="extra-grid"></div>
+
+        <!-- Grammar -->
+        <h2>2. Grammar: Have - Lexical and Grammatical Uses</h2>
+
+        <div class="grammar-tabs">
+            <button class="tab-btn active" onclick="showTab('main-verb')">Have as Main Verb</button>
+            <button class="tab-btn" onclick="showTab('auxiliary')">Have as Auxiliary</button>
+            <button class="tab-btn" onclick="showTab('idioms')">Idioms & Expressions</button>
+        </div>
+
+        <!-- Tab 1: Main Verb -->
+        <div id="main-verb" class="tab-content active">
+            <div class="grammar-box">
+                <h3>1. Have for Possession (Stative Verb)</h3>
+                <p>We use <strong>have</strong> as a main verb for possession. This is a <strong>stative (non-action) verb</strong> and is <strong>NOT used in continuous tenses</strong>.</p>
+                <div class="example-sentence">✓ I <strong>have</strong> a large extended family.</div>
+                <div class="example-sentence">✗ I am having a large extended family. (incorrect)</div>
+                <p><em>Note: We don't usually contract "have" when it is a main verb.</em></p>
+            </div>
+
+            <div class="grammar-box">
+                <h3>2. Have + Object (Actions & Experiences)</h3>
+                <p>We use <strong>have + object</strong> as a main verb for actions and experiences (e.g., <em>have a bath, have a drink, have a problem</em>). This is a <strong>dynamic (action) verb</strong> and <strong>can be used in continuous tenses</strong>.</p>
+                <div class="example-sentence">I'<strong>m having</strong> problems with my wi-fi.</div>
+                <div class="example-sentence">We'<strong>re having</strong> dinner right now.</div>
+            </div>
+
+            <div class="grammar-box">
+                <h3>3. Have to (Obligation)</h3>
+                <p>We use <strong>have to</strong> to express obligation, especially obligation imposed by others, rules, and regulations.</p>
+                <div class="example-sentence"><strong>Do</strong> we really <strong>have to</strong> spend Christmas with your parents again?</div>
+                <div class="example-sentence">You <strong>have to</strong> wear a helmet at work.</div>
+            </div>
+
+            <div class="grammar-box">
+                <h3>4. Causative Have</h3>
+                <p><strong>Have + object + past participle</strong> - to say that you ask or pay another person to do something for you, or that something bad has been done to you.</p>
+                <div class="example-sentence">We'<strong>re going to have our house repainted</strong> next week. (we pay someone)</div>
+                <div class="example-sentence">I <strong>had my phone stolen</strong> when I was paying at the checkout. (something bad happened)</div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Auxiliary Verb -->
+        <div id="auxiliary" class="tab-content">
+            <div class="grammar-box">
+                <h3>1. Have Got (Possession)</h3>
+                <p>We often use <strong>have got</strong> for possession. As an auxiliary verb, it is often contracted.</p>
+                <div class="example-sentence">We'<strong>ve got</strong> two sons, but we <strong>haven't got</strong> a daughter.</div>
+                <div class="example-sentence">I <strong>haven't</strong> the time to go to the bank. (without "got" in negatives)</div>
+                <p><em>Note: We normally use <strong>had</strong> for the past, NOT <strong>had got</strong>.</em></p>
+                <div class="example-sentence">✓ My grandparents <strong>had</strong> six children.</div>
+                <div class="example-sentence">✗ My grandparents had got six children.</div>
+            </div>
+
+            <div class="grammar-box">
+                <h3>2. Have Got To (Obligation)</h3>
+                <p>We use <strong>have got to</strong> to express obligation, especially in <strong>informal English</strong>. It's normally used for a <strong>specific obligation</strong> rather than a general one.</p>
+                <div class="example-sentence">I'<strong>ve got to</strong> go now – I'm meeting my girlfriend for lunch. (specific)</div>
+                <div class="example-sentence">I <strong>have to</strong> wear a suit to work. (general/repeated)</div>
+            </div>
+
+            <div class="grammar-box">
+                <h3>3. Perfect Tenses</h3>
+                <p>We use <strong>have</strong> as an auxiliary verb to form the <strong>present perfect simple and continuous</strong>, as well as other perfect forms.</p>
+                <div class="example-sentence">They'<strong>ve been</strong> married for 15 years. (present perfect)</div>
+                <div class="example-sentence">How long <strong>has</strong> Anna <strong>been going</strong> out with James? (present perfect continuous)</div>
+                <div class="example-sentence">She'<strong>ll have finished</strong> lunch in a few minutes. (future perfect)</div>
+                <div class="example-sentence">If I <strong>hadn't</strong> taken a taxi, I wouldn't <strong>have</strong> arrived in time. (past perfect)</div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Idioms -->
+        <div id="idioms" class="tab-content">
+            <div class="grammar-box">
+                <h3>Common Idioms with Have</h3>
+                <p>There are many idioms and expressions with <strong>have</strong>. Some can also be used with <strong>have got</strong>.</p>
+                
+                <h4>Expressions with HAVE only:</h4>
+                <ul>
+                    <li><strong>have it out with</strong> someone = talk openly about a problem
+                        <div class="example-sentence">I'm going to <strong>have it out with</strong> her about the money.</div>
+                    </li>
+                    <li><strong>have someone on</strong> = play a joke on someone
+                        <div class="example-sentence">You're <strong>having me on</strong>! (= You're joking!)</div>
+                    </li>
+                    <li><strong>have a go at</strong> = try
+                        <div class="example-sentence">I'm going to <strong>have a go at</strong> making home-made pasta.</div>
+                    </li>
+                    <li><strong>have a laugh</strong> = enjoy yourself
+                        <div class="example-sentence">We <strong>had</strong> such <strong>a laugh</strong> at the party last night.</div>
+                    </li>
+                    <li><strong>have had it with</strong> someone/something = have had enough of
+                        <div class="example-sentence">That's it. I'<strong>ve had it with</strong> Mark. I'm never going to speak to him again.</div>
+                    </li>
+                </ul>
+
+                <h4>Expressions with HAVE or HAVE GOT:</h4>
+                <ul>
+                    <li><strong>have (got) it in for</strong> someone = not like someone and be unpleasant to them
+                        <div class="example-sentence">My boss really <strong>has it in for</strong> me. She's constantly asking me to work late.</div>
+                    </li>
+                    <li><strong>have (got) it in</strong> oneself to do something = feel capable of something
+                        <div class="example-sentence">I don't think I'<strong>ve got it in me</strong> to find somebody new.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Comprehension Quiz -->
+        <div class="quiz-container">
+            <h3>🧠 Grammar Comprehension Check</h3>
+            
+            <div class="question">
+                <p><strong>1. Which sentence is correct?</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="a"> I'm having a large extended family.</label>
+                    <label><input type="radio" name="q1" value="b"> I have a large extended family.</label>
+                    <label><input type="radio" name="q1" value="c"> I've got a large extended family.</label>
+                </div>
+                <div class="feedback" id="fb1"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>2. Choose the correct form: "We ______ our house repainted last year."</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="a"> had</label>
+                    <label><input type="radio" name="q2" value="b"> have had</label>
+                    <label><input type="radio" name="q2" value="c"> were having</label>
+                </div>
+                <div class="feedback" id="fb2"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>3. Which sentence expresses a SPECIFIC obligation?</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="a"> I have to wear a suit to work.</label>
+                    <label><input type="radio" name="q3" value="b"> I've got to make a quick phone call.</label>
+                    <label><input type="radio" name="q3" value="c"> You have to have a license to drive.</label>
+                </div>
+                <div class="feedback" id="fb3"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>4. Complete: "She ______ (be) married for 10 years."</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="a"> is</label>
+                    <label><input type="radio" name="q4" value="b"> has been</label>
+                    <label><input type="radio" name="q4" value="c"> has got</label>
+                </div>
+                <div class="feedback" id="fb4"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>5. "I had my phone stolen." This means:</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="a"> I asked someone to steal my phone.</label>
+                    <label><input type="radio" name="q5" value="b"> Someone stole my phone (something bad happened to me).</label>
+                    <label><input type="radio" name="q5" value="c"> I stole a phone.</label>
+                </div>
+                <div class="feedback" id="fb5"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>6. Which is correct for the past?</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q6" value="a"> My grandparents had got six children.</label>
+                    <label><input type="radio" name="q6" value="b"> My grandparents had six children.</label>
+                </div>
+                <div class="feedback" id="fb6"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>7. "You're having me on!" means:</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q7" value="a"> You're joking with me!</label>
+                    <label><input type="radio" name="q7" value="b"> You're having a party!</label>
+                    <label><input type="radio" name="q7" value="c"> You're inviting me!</label>
+                </div>
+                <div class="feedback" id="fb7"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>8. Choose the correct form: "If I ______ a taxi, I wouldn't have arrived in time."</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q8" value="a"> didn't take</label>
+                    <label><input type="radio" name="q8" value="b"> hadn't taken</label>
+                    <label><input type="radio" name="q8" value="c"> haven't taken</label>
+                </div>
+                <div class="feedback" id="fb8"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>9. "I've had it with Mark" means:</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q9" value="a"> I've had enough of Mark / I'm fed up with Mark.</label>
+                    <label><input type="radio" name="q9" value="b"> I've met with Mark.</label>
+                    <label><input type="radio" name="q9" value="c"> I've talked with Mark.</label>
+                </div>
+                <div class="feedback" id="fb9"></div>
+            </div>
+
+            <div class="question">
+                <p><strong>10. Which sentence uses "have" as a dynamic (action) verb?</strong></p>
+                <div class="options">
+                    <label><input type="radio" name="q10" value="a"> I have two brothers.</label>
+                    <label><input type="radio" name="q10" value="b"> I'm having problems with my wi-fi.</label>
+                    <label><input type="radio" name="q10" value="c"> I have to go now.</label>
+                </div>
+                <div class="feedback" id="fb10"></div>
+            </div>
+
+            <button onclick="checkQuiz()" style="background:var(--primary); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem;">Check All Answers</button>
+            <button onclick="resetQuiz()" style="background:#64748b; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem; margin-left:10px;">Reset</button>
+        </div>
+
+        <div style="text-align: right; margin-top: 2rem;">
+            <button onclick="showSection('listening')" class="nav-btn">Next: Listening →</button>
+        </div>
+    </div>
+
+    <!-- SECTION 2: Listening -->
+    <div id="listening" class="section">
+        <h2>🎧 Listening: Historical Family Photos</h2>
+        
+        <div class="listening-intro">
+            <p><strong>Context:</strong> Look at these photos of 19th- and 20th-century families from an exhibition. They show members of:</p>
+            <ul>
+                <li>A royal family</li>
+                <li>Two statesmen</li>
+                <li>A writer</li>
+                <li>A scientist</li>
+                <li>An artist</li>
+            </ul>
+        </div>
+
+        <h3>Exercise 1a: Discussion</h3>
+        <p>Discuss these questions with a partner:</p>
+        <ol>
+            <li>Do you recognize or know anything about any of the people?</li>
+            <li>What family relationships do you think are shown?</li>
+            <li>Which do you think are the oldest and the most recent photos?</li>
+        </ol>
+
+        <h3>Historical Photos - Take Notes</h3>
+        <div class="photo-grid">
+            <div class="photo-card">
+                <div class="photo-num">1</div>
+                <img src="images/01.png" alt="Photo 1" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+1'">
+                <div class="photo-notes">
+                    <textarea id="notes-1" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-num">2</div>
+                <img src="images/02.png" alt="Photo 2" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+2'">
+                <div class="photo-notes">
+                    <textarea id="notes-2" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-num">3</div>
+                <img src="images/03.png" alt="Photo 3" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+3'">
+                <div class="photo-notes">
+                    <textarea id="notes-3" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-num">4</div>
+                <img src="images/04.png" alt="Photo 4" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+4'">
+                <div class="photo-notes">
+                    <textarea id="notes-4" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-num">5</div>
+                <img src="images/05.png" alt="Photo 5" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+5'">
+                <div class="photo-notes">
+                    <textarea id="notes-5" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-num">6</div>
+                <img src="images/06.png" alt="Photo 6" onerror="this.src='https://via.placeholder.com/300x200?text=Photo+6'">
+                <div class="photo-notes">
+                    <textarea id="notes-6" placeholder="Name, occupation, relation, year..." rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="audio-player">
+            <h3>🎵 Exercise 1b: Audio Guide (1.2)</h3>
+            <p><strong>Task:</strong> Listen to the audio guide from the exhibition. For each photo, write:</p>
+            <ul>
+                <li>The name and occupation of the most famous person in the photo</li>
+                <li>What relation to them the other people are</li>
+                <li>The year it was taken</li>
+            </ul>
+            
+            <audio controls id="audio-1.2">
+                <source src="audio/1_02.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+            
+            <div class="answer-check">
+                <p><em>How many answers in exercise 1a did you get right?</em></p>
+            </div>
+            
+            <button class="toggle-btn" onclick="toggleAnswerKey('answers-1b')">Show/Hide Answers for 1b</button>
+        </div>
+
+        <!-- Answer Key for 1b -->
+        <div id="answers-1b" class="answer-key">
+            <h4>✅ Answers for Exercise 1b:</h4>
+            <div class="answer-key-item">
+                <strong>Photo 1:</strong> Anastasia, daughter of Tsar Nicholas II, with her sisters in 1906
+            </div>
+            <div class="answer-key-item">
+                <strong>Photo 2:</strong> John Kennedy, the US President, with his children (John Junior and Caroline) in 1963
+            </div>
+            <div class="answer-key-item">
+                <strong>Photo 3:</strong> Pablo Picasso, the artist, with his partner (Françoise Gilot) and their son (Claude) in 1952
+            </div>
+            <div class="answer-key-item">
+                <strong>Photo 4:</strong> Mohandas Gandhi, the statesman, with his wife (Kasturba) in 1915
+            </div>
+            <div class="answer-key-item">
+                <strong>Photo 5:</strong> Leo Tolstoy, the writer, with his grandchildren (Ilya and Sonia) in 1907
+            </div>
+            <div class="answer-key-item">
+                <strong>Photo 6:</strong> Albert Einstein, the scientist, with his sister (Maja) in 1886
+            </div>
+        </div>
+
+        <div class="exercise-box">
+            <h3>🎵 Exercise 1c: Listen Again</h3>
+            <p>Listen again and answer the questions with the name of one or more people in the photos.</p>
+            <p><strong>Who...?</strong></p>
+            <ol class="listening-questions">
+                <li>had a difficult relationship</li>
+                <li>had a very close relationship</li>
+                <li>died a violent death</li>
+                <li>is still alive today</li>
+                <li>was thought to be alive for many years after his/her death</li>
+            </ol>
+            
+            <button class="toggle-btn" onclick="toggleAnswerKey('answers-1c')">Show/Hide Answers for 1c</button>
+        </div>
+
+        <!-- Answer Key for 1c -->
+        <div id="answers-1c" class="answer-key">
+            <h4>✅ Answers for Exercise 1c:</h4>
+            <div class="answer-key-item">
+                <strong>1. had a difficult relationship:</strong> Tolstoy and his wife Sofia
+            </div>
+            <div class="answer-key-item">
+                <strong>2. had a very close relationship:</strong> Gandhi and his wife Kasturba (or Einstein and his sister Maja)
+            </div>
+            <div class="answer-key-item">
+                <strong>3. died a violent death:</strong> John Kennedy (and the Kennedy family - ill-fated family)
+            </div>
+            <div class="answer-key-item">
+                <strong>4. is still alive today:</strong> None - all are historical figures from the past
+            </div>
+            <div class="answer-key-item">
+                <strong>5. was thought to be alive for many years after his/her death:</strong> Anastasia (the story of her survival was conclusively disproved)
+            </div>
+        </div>
+
+        <div class="exercise-box">
+            <h3>📝 Exercise 1d: Collocations from the Audio</h3>
+            <p>Look at these phrases from the audio guide. With a partner, say who they refer to and explain what the <strong>bold</strong> collocations mean.</p>
+            
+            <div class="collocation-item">
+                <strong>1. the story of her survival was <span style="color: var(--primary);">conclusively disproved</span></strong>
+               
+            </div>
+            
+            <div class="collocation-item">
+                <strong>2. as so many of this <span style="color: var(--primary);">ill-fated family</span></strong>
+                
+            </div>
+            
+            <div class="collocation-item">
+                <strong>3. she wrote <span style="color: var(--primary);">a damning description</span> of him</strong>
+                
+            </div>
+            
+            <div class="collocation-item">
+                <strong>4. their <span style="color: var(--primary);">shared beliefs</span> in national independence and education</strong>
+                
+            </div>
+            
+            <div class="collocation-item">
+                <strong>5. she was <span style="color: var(--primary);">strongly opposed</span> to many of his views</strong>
+                
+            </div>
+            
+            <div class="collocation-item">
+                <strong>6. he left home...<span style="color: var(--primary);">in the dead of night</span></strong>
+                
+            </div>
+            
+            <div class="collocation-item">
+                <strong>7. she <span style="color: var(--primary);">sought refuge</span> with her beloved brother</strong>
+                
+            </div>
+
+            <button class="toggle-btn" onclick="toggleAnswerKey('answers-1d')">Show/Hide Answers for 1d</button>
+        </div>
+
+        <!-- Answer Key for 1d -->
+        <div id="answers-1d" class="answer-key">
+            <h4>✅ Answers for Exercise 1d:</h4>
+            <div class="answer-key-item">
+                <strong>1.</strong> Anastasia – <em>conclusively disproved</em> means completely and finally proved wrong.
+            </div>
+            <div class="answer-key-item">
+                <strong>2.</strong> John Junior / the Kennedy family – <em>ill-fated family</em> means an unlucky family.
+            </div>
+            <div class="answer-key-item">
+                <strong>3.</strong> Picasso and Françoise Gilot – <em>a damning description</em> means a very critical and negative description.
+            </div>
+            <div class="answer-key-item">
+                <strong>4.</strong> Gandhi and his wife Kasturba – <em>shared beliefs</em> means things they both believed.
+            </div>
+            <div class="answer-key-item">
+                <strong>5.</strong> Tolstoy and his wife Sofia – <em>strongly opposed</em> means completely disagreed.
+            </div>
+            <div class="answer-key-item">
+                <strong>6.</strong> Tolstoy – <em>in the dead of night</em> means in the middle of the night.
+            </div>
+            <div class="answer-key-item">
+                <strong>7.</strong> Einstein's sister Maja – <em>sought refuge</em> means she went to the USA to be safe.
+            </div>
+        </div>
+
+        <div class="exercise-box">
+            <h3>💭 Exercise 1e: Personal Reflection</h3>
+            <p><strong>Which photo draws you in the most? Why?</strong></p>
+            <p style="font-style: italic; color: #64748b;">Think about what makes this photo interesting or meaningful to you. Is it the people, the time period, the story behind it, or something else?</p>
+        </div>
+
+        <div class="nav-buttons">
+            <button onclick="showSection('vocab-grammar')" class="nav-btn secondary">← Back to Grammar</button>
+            <button onclick="showSection('speaking')" class="nav-btn">Next: Speaking →</button>
+        </div>
+
+    </div>
+
+        <!-- SECTION 3: Speaking -->
+<div id="speaking" class="section">
+    <h2>💬 Speaking</h2>
+    
+    <div class="exercise-box">
+        <h3>2a: Discussion Questions</h3>
+        <p>Work in small groups. Answer the questions.</p>
+        
+        <div style="background: #e0f2fe; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                <li style="margin-bottom: 1rem;"><strong>Do you have many old family photos?</strong> Are any of them framed or displayed? What's the oldest family photo that you've seen?</li>
+                
+                <li style="margin-bottom: 1rem;"><strong>Who is your oldest living relative?</strong> How much contact do you have with him / her?</li>
+                
+                <li style="margin-bottom: 1rem;"><strong>Who are you closest to in your family?</strong> Why do you get on well? Is there anyone you don't get on with?</li>
+                
+                <li><strong>Who are you most like in your family?</strong> Are there any family traits (appearance or personality) that members of your family share?</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>2b: Discussion Statements</h3>
+        <p>You're going to discuss the statements below. First, decide individually what you think about each one. Think of reasons and examples to support your opinion.</p>
+        
+        <div style="margin: 1.5rem 0;">
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>Parents should never try to be their children's friends.</strong>
+            </div>
+            
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>People who are very dedicated to their work rarely manage to have a happy family life.</strong>
+            </div>
+            
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>When children are young, it's better for one parent not to work and to look after them.</strong>
+            </div>
+            
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>The only person who should be allowed to criticize your family is you, not your partner or friends.</strong>
+            </div>
+            
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>Marrying very young almost inevitably ends badly.</strong>
+            </div>
+            
+            <div class="collocation-item" style="margin: 1rem 0; background: #fef3c7;">
+                <strong>You have to love your family, but you don't have to like them.</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="functional-boxes">
+        <div class="functional-box half-agree">
+            <h3>🗣️ Half-agreeing</h3>
+            <ul>
+                <li><em>I see what you mean, but...</em></li>
+                <li><em>I agree up to a point, but...</em></li>
+                <li><em>I agree in theory, but...</em></li>
+            </ul>
+        </div>
+        <div class="functional-box disagree">
+            <h3>🗣️ Politely disagreeing</h3>
+            <ul>
+                <li><em>I'm not sure I agree with you.</em></li>
+                <li><em>I don't really think that's right.</em></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>🎵 Pronunciation Practice</h3>
+        <div class="audio-player" style="margin: 1rem 0; padding: 1rem;">
+            <p><strong>Exercise 1.3:</strong> Listen to five short conversations which include the expressions from the information box. Focus on the intonation in the expressions.</p>
+            <audio controls id="audio-1.3">
+                <source src="audio/1_03.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        
+        <div class="audio-player" style="margin: 1rem 0; padding: 1rem;">
+            <p><strong>Exercise 1.4:</strong> Listen again and repeat the expressions, copying the intonation.</p>
+            <audio controls id="audio-1.4">
+                <source src="audio/1_04.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>2e: Group Discussion</h3>
+        <p>Work in your groups and discuss the statements in <strong>2b</strong>. If you half-agree or disagree, use expressions from the box.</p>
+        <p style="font-style: italic; color: #64748b; margin-top: 1rem;">
+            <strong>Tip:</strong> Try to use at least 2-3 expressions for half-agreeing or politely disagreeing during your discussion.
+        </p>
+    </div>
+
+    <div class="nav-buttons">
+    <button onclick="showSection('listening')" class="nav-btn secondary">← Back to Listening</button>
+    <button onclick="showSection('grammar-practice')" class="nav-btn">Go to Grammar Practice →</button>
+</div>
+</div>
+<!-- SECTION 4: Grammar Practice -->
+<div id="grammar-practice" class="section">
+    <h2>📚 Grammar Practice: Have - Lexical and Grammatical Uses</h2>
+    
+    <div class="exercise-box">
+        <h3>3a: Analyze the Sentences</h3>
+        <p>With a partner, look at all the sentences in groups 1–4. Answer the two questions for each group:</p>
+        <ul>
+            <li>Are all the options possible?</li>
+            <li>Is there any difference in meaning or register?</li>
+        </ul>
+        
+        <div style="background: #f1f5f9; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0;">
+            <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 6px;">
+                <strong>1.</strong><br>
+                I haven't got<br>
+                I don't have<br>
+                I haven't<br>
+                <span style="color: var(--primary);">any siblings.</span>
+            </div>
+            
+            <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 6px;">
+                <strong>2.</strong><br>
+                I've been making<br>
+                I've made<br>
+                <span style="color: var(--primary);">loads of food for a family dinner tonight.</span>
+            </div>
+            
+            <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 6px;">
+                <strong>3.</strong><br>
+                Have we got to<br>
+                Do we have to<br>
+                <span style="color: var(--primary);">dress up for the party, or is it just family?</span>
+            </div>
+            
+            <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 6px;">
+                <strong>4.</strong><br>
+                I've had some lovely photos taken<br>
+                I've taken some lovely photos<br>
+                <span style="color: var(--primary);">of the children.</span>
+            </div>
+        </div>
+        
+        <button class="toggle-btn" onclick="toggleAnswerKey('answers-3a')">Show/Hide Answers for 3a</button>
+        
+        <div id="answers-3a" class="answer-key">
+            <h4>✅ Answers for 3a:</h4>
+            
+            <div class="answer-key-item">
+                <strong>1. All three options are possible.</strong><br>
+                There is no difference in meaning or register between <em>haven't got</em> and <em>don't have</em>, but in <em>haven't got</em>, <strong>have = auxiliary</strong>; and in <em>don't have</em>, <strong>have = main verb</strong>.<br><br>
+                The use of <em>haven't</em> on its own, without <em>got</em>, is possible, but not very common, except in a few fixed expressions like <em>I haven't time</em> and <em>I haven't a clue</em>.
+            </div>
+            
+            <div class="answer-key-item">
+                <strong>2. Both options are possible.</strong><br>
+                There is a difference in meaning. <em>I've been making</em> emphasizes the duration of the action, and it may not be completed, i.e. there may still be food being made. <em>I've made</em> emphasizes that the action is completed.<br>
+                In both cases <strong>'ve = auxiliary verb</strong>.
+            </div>
+            
+            <div class="answer-key-item">
+                <strong>3. Both options are possible.</strong><br>
+                There is no difference in meaning; however, <em>have we got to</em> is less common in American English.<br>
+                <em>Have we got to</em> is more informal.<br>
+                <em>Have we got to</em> = auxiliary verb; <em>Do we have to</em> = main verb.
+            </div>
+            
+            <div class="answer-key-item">
+                <strong>4. Both options are possible, but with different meanings.</strong><br>
+                <em>I've had some lovely photos taken</em> = causative (someone else took the photos)<br>
+                <em>I've taken some lovely photos</em> = I took the photos myself
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>3a: Right (✓) or Wrong (✗)?</h3>
+        <p>Correct the mistakes in the <strong>highlighted phrases</strong>.</p>
+        
+        <div style="background: #fef3c7; padding: 1rem; border-radius: 6px; margin: 1rem 0;">
+            <em>I'm exhausted! I've been looking after my sister's kids all day.</em> <strong style="color: green;">✓</strong>
+        </div>
+        
+        <ol style="padding-left: 1.5rem;">
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                I don't think you should drive until <span style="background: #fef08a; padding: 0.2rem;">you've had your brakes fixed</span>.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                I can't come on holiday because <span style="background: #fef08a; padding: 0.2rem;">I haven't got any money</span>.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <span style="background: #fef08a; padding: 0.2rem;">Has your husband to work</span> tomorrow?
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                The staff <span style="background: #fef08a; padding: 0.2rem;">don't have to dress formally</span> in this company – they can wear what they like.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <span style="background: #fef08a; padding: 0.2rem;">How long have you been having</span> your flat in London?
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                What time <span style="background: #fef08a; padding: 0.2rem;">are we having dinner</span> tonight?
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                My parents <span style="background: #fef08a; padding: 0.2rem;">had got a lot of problems</span> with my sister when she was a teenager.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <span style="background: #fef08a; padding: 0.2rem;">I don't have a holiday</span> for 18 months. I really need a break.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <span style="background: #fef08a; padding: 0.2rem;">Have we got to do this exercise now</span>?
+            </li>
+        </ol>
+        
+        <button class="toggle-btn" onclick="toggleAnswerKey('answers-3a-correction')">Show/Hide Answers</button>
+        
+        <div id="answers-3a-correction" class="answer-key">
+            <h4>✅ Answers for 3a (Correction):</h4>
+            <div class="answer-key-item"><strong>1. ✓ Correct</strong> - Causative have is correct</div>
+            <div class="answer-key-item"><strong>2. ✓ Correct</strong> - haven't got is correct for possession</div>
+            <div class="answer-key-item"><strong>3. ✗ Wrong</strong> - Should be: <strong>Does your husband have to work</strong> tomorrow?</div>
+            <div class="answer-key-item"><strong>4. ✓ Correct</strong> - don't have to is correct for lack of obligation</div>
+            <div class="answer-key-item"><strong>5. ✗ Wrong</strong> - Should be: <strong>How long have you had</strong> your flat in London? (have for possession is stative)</div>
+            <div class="answer-key-item"><strong>6. ✓ Correct</strong> - are having is correct for arrangements</div>
+            <div class="answer-key-item"><strong>7. ✗ Wrong</strong> - Should be: My parents <strong>had a lot of problems</strong> (not "had got" for past)</div>
+            <div class="answer-key-item"><strong>8. ✗ Wrong</strong> - Should be: <strong>I haven't had a holiday</strong> for 18 months (present perfect)</div>
+            <div class="answer-key-item"><strong>9. ✓ Correct</strong> - Have we got to is correct for obligation</div>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>3b: Sentence Transformation</h3>
+        <p>Complete the second sentence so that it means the same as the first. Use a form of <strong>have</strong> or <strong>have got</strong>.</p>
+        
+        <div style="background: #e0f2fe; padding: 1rem; border-radius: 6px; margin: 1rem 0;">
+            <em>Her brother moved to Canada in 2011 and he still lives there.</em><br>
+            <strong>Her brother's been living in Canada since 2011.</strong>
+        </div>
+        
+        <ol style="padding-left: 1.5rem;">
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>She's an only child.</strong><br>
+                She ________________________ brothers or sisters.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>We used to pay someone to take a family photograph every year.</strong><br>
+                We used ________________________ every year.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>Having car insurance is compulsory for all drivers.</strong><br>
+                All ________________________ car insurance.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>He's seeing his father tomorrow. He last saw him two years ago.</strong><br>
+                He's seeing his father tomorrow. He ________________________ two years.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>He lacks the right qualifications for this job.</strong><br>
+                He ________________________ for this job.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>It isn't necessary for us to do it now; we can do it later.</strong><br>
+                We ________________________; we can do it later.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>The sea was amazingly clear and warm – we swam every morning.</strong><br>
+                The sea was amazingly clear and warm – we ________________________ every morning.
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>When did you start to get on badly?</strong><br>
+                How long ________________________ badly?
+            </li>
+            <li style="margin: 1.5rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                <strong>I need someone to fix the central heating.</strong><br>
+                I need ________________________.
+            </li>
+        </ol>
+        
+        <button class="toggle-btn" onclick="toggleAnswerKey('answers-3b')">Show/Hide Answers for 3b</button>
+        
+        <div id="answers-3b" class="answer-key">
+            <h4>✅ Answers for 3b:</h4>
+            <div class="answer-key-item"><strong>1.</strong> She <strong>hasn't got any / doesn't have any</strong> brothers or sisters.</div>
+            <div class="answer-key-item"><strong>2.</strong> We used <strong>to have a family photograph taken</strong> every year.</div>
+            <div class="answer-key-item"><strong>3.</strong> All <strong>drivers have got to have / have to have</strong> car insurance.</div>
+            <div class="answer-key-item"><strong>4.</strong> He <strong>hasn't seen him for</strong> two years.</div>
+            <div class="answer-key-item"><strong>5.</strong> He <strong>hasn't got the right qualifications / doesn't have the right qualifications</strong> for this job.</div>
+            <div class="answer-key-item"><strong>6.</strong> We <strong>don't have to do it now / haven't got to do it now</strong>; we can do it later.</div>
+            <div class="answer-key-item"><strong>7.</strong> The sea was amazingly clear and warm – we <strong>had a swim / used to have a swim</strong> every morning.</div>
+            <div class="answer-key-item"><strong>8.</strong> How long <strong>have you been getting on</strong> badly?</div>
+            <div class="answer-key-item"><strong>9.</strong> I need <strong>to have the central heating fixed / someone to fix the central heating</strong>.</div>
+        </div>
+    </div>
+
+    <div class="exercise-box">
+        <h3>3c: Complete with One Word</h3>
+        <p>Complete the sentences with <strong>one word</strong>.</p>
+        
+        <ol style="padding-left: 1.5rem;">
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                He was a good interviewee, but I don't think he has it in ________ to do the job.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                We went on a girls' night out last weekend, and we had a real _________.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                Are you really going to do a bungee jump or are you having me ________?
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                My maths teacher has really ________ it in for me. She's much stricter with me than with the rest of the class.
+            </li>
+            <li style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 6px;">
+                I've ________ it with always tidying up after you.
+            </li>
+        </ol>
+        
+        <button class="toggle-btn" onclick="toggleAnswerKey('answers-3c')">Show/Hide Answers for 3c</button>
+        
+        <div id="answers-3c" class="answer-key">
+            <h4>✅ Answers for 3c:</h4>
+            <div class="answer-key-item"><strong>1.</strong> He was a good interviewee, but I don't think he has it in <strong>him</strong> to do the job.</div>
+            <div class="answer-key-item"><strong>2.</strong> We went on a girls' night out last weekend, and we had a real <strong>laugh</strong>.</div>
+            <div class="answer-key-item"><strong>3.</strong> Are you really going to do a bungee jump or are you having me <strong>on</strong>?</div>
+            <div class="answer-key-item"><strong>4.</strong> My maths teacher has really <strong>got</strong> it in for me. She's much stricter with me than with the rest of the class.</div>
+            <div class="answer-key-item"><strong>5.</strong> I've <strong>had</strong> it with always tidying up after you.</div>
+        </div>
+    </div>
+<div class="exercise-box">
+    <h3>3c: Personal Reflection</h3>
+    <p>With a partner, say if each of the sentences below is true for you or not and why.</p>
+    
+    <ul style="padding-left: 1.5rem;">
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I'm the most competitive person in my family.</strong> Whenever I play a sport or game, I always have to win.
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>When someone in my family annoys me, I always keep quiet rather than having it out with them.</strong>
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I've been arguing a lot with my family recently.</strong>
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I don't mind having my photo taken, but I'd hate to have my portrait painted.</strong>
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I've got a lot of 'friends' on social media, but I only have a few close friends that I see regularly face-to-face.</strong>
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I've got to try to get out more.</strong> I spend too much time at home.
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I have a few possessions that are really important to me and that I would hate to lose.</strong>
+        </li>
+        
+        <li style="margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 6px; border-left: 3px solid var(--primary);">
+            <strong>I've never wanted to leave home.</strong> I'm happy living with my parents.
+        </li>
+    </ul>
+    
+    <p style="font-style: italic; color: #64748b; margin-top: 1rem;">
+        <strong>Tip:</strong> These sentences use different forms of "have" that we've practiced. Discuss with your partner which grammar structures are used in each sentence.
+    </p>
+</div>
+
+<div class="nav-buttons">
+    <button onclick="showSection('speaking')" class="nav-btn secondary">← Back to Speaking</button>
+    <button onclick="showSection('vocab-practice')" class="nav-btn">Go to Vocabulary Practice →</button>
+</div>
+</div>
+
+<!-- SECTION 5: Vocabulary Practice -->
+<div id="vocab-practice" class="section">
+    <h2>📖 Vocabulary Practice</h2>
+    
+    <!-- Exercise 1 -->
+    <div class="exercise-box">
+        <h3>Exercise 1: Personality Adjectives</h3>
+        <p>Click a word from the bank, then click a gap to fill it.</p>
+        <div class="click-bank" id="vocab1-bank">
+            <span class="word-choice" data-type="ex1" data-value="bright" onclick="selectWord(this)">bright</span>
+            <span class="word-choice" data-type="ex1" data-value="conscientious" onclick="selectWord(this)">conscientious</span>
+            <span class="word-choice" data-type="ex1" data-value="determined" onclick="selectWord(this)">determined</span>
+            <span class="word-choice" data-type="ex1" data-value="gentle" onclick="selectWord(this)">gentle</span>
+            <span class="word-choice" data-type="ex1" data-value="resourceful" onclick="selectWord(this)">resourceful</span>
+            <span class="word-choice" data-type="ex1" data-value="sarcastic" onclick="selectWord(this)">sarcastic</span>
+            <span class="word-choice" data-type="ex1" data-value="self-sufficient" onclick="selectWord(this)">self-sufficient</span>
+            <span class="word-choice" data-type="ex1" data-value="spontaneous" onclick="selectWord(this)">spontaneous</span>
+            <span class="word-choice" data-type="ex1" data-value="steady" onclick="selectWord(this)">steady</span>
+            <span class="word-choice" data-type="ex1" data-value="straightforward" onclick="selectWord(this)">straightforward</span>
+            <span class="word-choice" data-type="ex1" data-value="sympathetic" onclick="selectWord(this)">sympathetic</span>
+            <span class="word-choice" data-type="ex1" data-value="thorough" onclick="selectWord(this)">thorough</span>
+        </div>
+        <ol style="padding-left: 1.5rem;">
+            <li style="margin: 0.8rem 0;">He's quite <em>resourceful</em>. He can usually work out how to solve a problem.</li>
+            <li style="margin: 0.8rem 0;">He's very <span class="click-gap" data-id="v1-2" data-type="ex1" onclick="fillGap(this)">________</span>. Whatever part of a job he's doing, he does it with great attention to detail.</li>
+            <li style="margin: 0.8rem 0;">My nieces are both really <span class="click-gap" data-id="v1-3" data-type="ex1" onclick="fillGap(this)">________</span>. They get very good marks at school in all their subjects.</li>
+            <li style="margin: 0.8rem 0;">She's such a <span class="click-gap" data-id="v1-4" data-type="ex1" onclick="fillGap(this)">________</span> person. She's honest and open and says just what she thinks.</li>
+            <li style="margin: 0.8rem 0;">She's very <span class="click-gap" data-id="v1-5" data-type="ex1" onclick="fillGap(this)">________</span>. Once she's decided to do something, nothing will stop her.</li>
+            <li style="margin: 0.8rem 0;">He's very <span class="click-gap" data-id="v1-6" data-type="ex1" onclick="fillGap(this)">________</span>. He never needs anyone else's help.</li>
+            <li style="margin: 0.8rem 0;">He's not very <span class="click-gap" data-id="v1-7" data-type="ex1" onclick="fillGap(this)">________</span>. When I was ill last week, he didn't even phone me.</li>
+            <li style="margin: 0.8rem 0;">She is so <span class="click-gap" data-id="v1-8" data-type="ex1" onclick="fillGap(this)">________</span>! She worked all weekend to make sure she got everything done.</li>
+            <li style="margin: 0.8rem 0;">My sister's a very <span class="click-gap" data-id="v1-9" data-type="ex1" onclick="fillGap(this)">________</span> person. She's calm and kind and she never gets angry.</li>
+            <li style="margin: 0.8rem 0;">Her boyfriend is a <span class="click-gap" data-id="v1-10" data-type="ex1" onclick="fillGap(this)">________</span> kind of guy. He's sensible and she can really rely on him.</li>
+            <li style="margin: 0.8rem 0;">He's very <span class="click-gap" data-id="v1-11" data-type="ex1" onclick="fillGap(this)">________</span>. He can suddenly decide to go to Paris in the morning and in the evening he's there!</li>
+            <li style="margin: 0.8rem 0;">Our maths teacher used to be so <span class="click-gap" data-id="v1-12" data-type="ex1" onclick="fillGap(this)">________</span>. She loved making comments that made us feel small.</li>
+        </ol>
+        <button onclick="checkVocabEx1()" style="background:var(--primary); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem;">Check Answers</button>
+        <button onclick="resetVocabEx1()" style="background:#64748b; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem; margin-left:10px;">Reset</button>
+        <div id="vocab1-result" style="margin-top: 1rem; padding: 1rem; border-radius: 6px; display: none; font-size: 1.05rem;"></div>
+    </div>
+
+    <!-- False Friends Box -->
+    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1.5rem; border-radius: 0 8px 8px 0; margin: 2rem 0;">
+        <h3 style="margin-top: 0; color: #92400e;">⚠️ False Friends</h3>
+        <p>Be careful with <strong>sympathetic</strong>. Many languages have a similar adjective – <em>sympathique</em> (French), <em>simpatico</em> (Italian), <em>sympatyczny</em> (Polish), <em>sempatik</em> (Turkish) – which means <em>friendly, nice</em>. The same is true of <strong>gentle</strong>; this is not the same as, e.g. <em>gentil</em> (French), <em>gentile</em> (Italian), which mean <em>kind or polite</em>.</p>
+    </div>
+
+    <!-- Exercise 2 -->
+    <div class="exercise-box">
+        <h3>Exercise 2: Useful Phrases</h3>
+        <p>Click a phrase from the bank, then click a gap to fill it.</p>
+        <div class="click-bank" id="vocab2-bank">
+            <span class="word-choice" data-type="ex2" data-value="a bit of a" onclick="selectWord(this)">a bit of a</span>
+            <span class="word-choice" data-type="ex2" data-value="a bit too" onclick="selectWord(this)">a bit too</span>
+            <span class="word-choice" data-type="ex2" data-value="comes across" onclick="selectWord(this)">comes across</span>
+            <span class="word-choice" data-type="ex2" data-value="deep down" onclick="selectWord(this)">deep down</span>
+            <span class="word-choice" data-type="ex2" data-value="on the surface" onclick="selectWord(this)">on the surface</span>
+            <span class="word-choice" data-type="ex2" data-value="on the whole" onclick="selectWord(this)">on the whole</span>
+            <span class="word-choice" data-type="ex2" data-value="tends to" onclick="selectWord(this)">tends to</span>
+        </div>
+        <ol style="padding-left: 1.5rem;">
+            <li style="margin: 0.8rem 0;">My father <em>tends to</em> avoid conflict – he never argues with my mother, he just leaves the room.</li>
+            <li style="margin: 0.8rem 0;"><span class="click-gap" data-id="v2-2a" data-type="ex2" onclick="fillGap(this)">________</span> he seems self-confident, but <span class="click-gap" data-id="v2-2b" data-type="ex2" onclick="fillGap(this)">________</span> he's quite insecure.</li>
+            <li style="margin: 0.8rem 0;">I worry about my grandmother. She's <span class="click-gap" data-id="v2-3" data-type="ex2" onclick="fillGap(this)">________</span> trusting, so it's easy for people to take advantage of her.</li>
+            <li style="margin: 0.8rem 0;"><span class="click-gap" data-id="v2-4" data-type="ex2" onclick="fillGap(this)">________</span> he's pretty laid-back, though he can sometimes get very stressed about work.</li>
+            <li style="margin: 0.8rem 0;">She's <span class="click-gap" data-id="v2-5" data-type="ex2" onclick="fillGap(this)">________</span> control freak – she always needs to organize everything and everybody.</li>
+            <li style="margin: 0.8rem 0;">He <span class="click-gap" data-id="v2-6" data-type="ex2" onclick="fillGap(this)">________</span> as quite sarcastic, but in fact he's really friendly.</li>
+        </ol>
+        <button onclick="checkVocabEx2()" style="background:var(--primary); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem;">Check Answers</button>
+        <button onclick="resetVocabEx2()" style="background:#64748b; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem; margin-left:10px;">Reset</button>
+        <div id="vocab2-result" style="margin-top: 1rem; padding: 1rem; border-radius: 6px; display: none; font-size: 1.05rem;"></div>
+    </div>
+
+    <!-- Exercise 3 -->
+    <div class="exercise-box">
+        <h3>Exercise 3: Idioms Matching</h3>
+        <p>Match the bold idioms 1–10 to their meanings A–J. Select the correct meaning from the dropdown.</p>
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 6px; margin: 1.5rem 0;">
+            <ol style="padding-left: 1.2rem;">
+                <li style="margin: 1rem 0;">My dad's got a <strong>heart of gold</strong>. 
+                    <select id="v3-1" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My brother-in-law is very <strong>down to earth</strong>. 
+                    <select id="v3-2" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My boss is a bit of a <strong>cold fish</strong>. 
+                    <select id="v3-3" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My brother's a <strong>real pain in the neck</strong>. 
+                    <select id="v3-4" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My mum's a <strong>soft touch</strong>. 
+                    <select id="v3-5" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My uncle has a <strong>very quick temper</strong>. 
+                    <select id="v3-6" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">I know I shouldn't criticise your family, but your sister is really <strong>full of herself</strong>. 
+                    <select id="v3-7" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">He comes across as aggressive, but in fact he <strong>wouldn't hurt a fly</strong>. 
+                    <select id="v3-8" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My brother never <strong>lifts a finger</strong> around the house. 
+                    <select id="v3-9" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+                <li style="margin: 1rem 0;">My cousin's always the <strong>life and soul of the party</strong>. 
+                    <select id="v3-10" style="margin-left: 10px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        <option value="">-- Select --</option>
+                        <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option>
+                    </select>
+                </li>
+            </ol>
+        </div>
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 6px; margin: 1.5rem 0;">
+            <strong>Meanings:</strong>
+            <ol style="list-style-type: upper-alpha; padding-left: 1.2rem;">
+                <li>She's unfriendly and she never shows her emotions.</li>
+                <li>He's incredibly kind to everyone he meets.</li>
+                <li>He's so annoying – he's always taking my things.</li>
+                <li>She's great at telling jokes and making people laugh.</li>
+                <li>I can always persuade her to give me extra pocket money.</li>
+                <li>He expects the rest of us to do everything.</li>
+                <li>He's the gentlest person I know.</li>
+                <li>He gets angry very easily.</li>
+                <li>He's very sensible and practical.</li>
+                <li>She thinks she's the most important member of the family.</li>
+            </ol>
+        </div>
+        <button onclick="checkVocabEx3()" style="background:var(--primary); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem;">Check Answers</button>
+        <button onclick="resetVocabEx3()" style="background:#64748b; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-size:1rem; margin-top:1rem; margin-left:10px;">Reset</button>
+        <div id="vocab3-result" style="margin-top: 1rem; padding: 1rem; border-radius: 6px; display: none; font-size: 1.05rem;"></div>
+    </div>
+
+    <!-- Discussion & Activation -->
+    <div class="exercise-box">
+        <h3>🗣️ Discussion & Activation</h3>
+        <p><strong>a.</strong> Look at the adjectives from the list that describe personality. Underline three that you think would make someone a good parent, and circle three that would make them a good partner.</p>
+        <div style="background: #e0f2fe; padding: 1rem; border-radius: 6px; margin: 1rem 0; text-align: center; font-size: 1.05rem; line-height: 1.8;">
+            affectionate &nbsp;•&nbsp; ambitious &nbsp;•&nbsp; assertive &nbsp;•&nbsp; bossy &nbsp;•&nbsp; honest &nbsp;•&nbsp; loyal &nbsp;•&nbsp; mature &nbsp;•&nbsp; moody &nbsp;•&nbsp; open-minded &nbsp;•&nbsp; outgoing &nbsp;•&nbsp; patient &nbsp;•&nbsp; reliable &nbsp;•&nbsp; sensitive &nbsp;•&nbsp; stubborn
+        </div>
+        <p><strong>b.</strong> Compare with a partner. Then decide together which adjectives might make someone a difficult parent or partner.</p>
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid #cbd5e1;">
+        <p><strong>ACTIVATION:</strong> Think of people you know for two adjectives from Exercise 1, a phrase from Exercise 2, and an idiom from Exercise 3. Tell your partner about them and why they suit the description.</p>
+    </div>
+
+    <div class="nav-buttons">
+        <button onclick="showSection('speaking')" class="nav-btn secondary">← Back to Speaking</button>
+        <button onclick="window.location.href='Persquiz.html'" class="nav-btn">WHAT'S YOUR PERSONALITY →</button>
+    </div>
+</div>
+
+</div>
+
+<!-- Modal Template for Vocabulary -->
+<div class="modal-overlay" id="vocab-modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="closeModalBtn()">×</button>
+        <div class="modal-word" id="m-word"></div>
+        <div class="modal-transcription" id="m-trans"></div>
+        <div class="modal-translation" id="m-trans-ru"></div>
+        <div class="modal-def" id="m-def"></div>
+        <div class="modal-examples">
+            <strong>Examples:</strong>
+            <p id="ex-1"></p>
+            <p id="ex-2"></p>
+            <p id="ex-3"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- VOCABULARY DATA ---
+    const vocabData = [
+        // Adjectives
+        { word: "bright", trans: "/braɪt/", ru: "умный", def: "Intelligent and quick to learn.", ex: ["She's a bright student.", "He has a bright future.", "The room is bright and airy."] },
+        { word: "conscientious", trans: "/ˌkɒnʃiˈenʃəs/", ru: "добросовестный", def: "Wishing to do one's work or duty well.", ex: ["He is a conscientious worker.", "She was very conscientious.", "We need a conscientious person."] },
+        { word: "determined", trans: "/dɪˈtɜːmɪnd/", ru: "решительный", def: "Having made a firm decision.", ex: ["She is determined to succeed.", "He gave a determined look.", "They are determined to win."] },
+        { word: "gentle", trans: "/ˈdʒentl/", ru: "мягкий, нежный", def: "Mild, kind, or tender.", ex: ["He has a gentle nature.", "Be gentle with the baby.", "A gentle breeze blew."] },
+        { word: "resourceful", trans: "/rɪˈsɔːsfl/", ru: "находчивый", def: "Having the ability to find quick solutions.", ex: ["He is resourceful in a crisis.", "You need to be resourceful.", "She found a resourceful solution."] },
+        { word: "sarcastic", trans: "/sɑːˈkæstɪk/", ru: "саркастичный", def: "Marked by using irony to mock.", ex: ["Don't be so sarcastic.", "He made a sarcastic comment.", "She has a sarcastic wit."] },
+        { word: "self-sufficient", trans: "/ˌself səˈfɪnt/", ru: "самодостаточный", def: "Able to supply one's own needs.", ex: ["They live a self-sufficient life.", "He wants to be self-sufficient.", "The village is self-sufficient."] },
+        { word: "spontaneous", trans: "/spɒnˈteɪniəs/", ru: "спонтанный", def: "Performed as a result of sudden impulse.", ex: ["It was a spontaneous decision.", "He is very spontaneous.", "Spontaneous applause."] },
+        { word: "steady", trans: "/ˈstedi/", ru: "устойчивый", def: "Firmly fixed; reliable.", ex: ["He has a steady job.", "Her hands were steady.", "We need a steady income."] },
+        { word: "straightforward", trans: "/ˌstreɪtˈfɔːwəd/", ru: "прямолинейный", def: "Uncomplicated and easy.", ex: ["Instructions are straightforward.", "He is straightforward.", "It was a straightforward task."] },
+        { word: "sympathetic", trans: "/ˌsɪmpəθetɪk/", ru: "сочувствующий", def: "Feeling or showing sympathy.", ex: ["She was sympathetic.", "He gave a sympathetic smile.", "We need a sympathetic listener."] },
+        { word: "thorough", trans: "/ˈθʌrə/", ru: "тщательный", def: "Complete with regard to every detail.", ex: ["He did a thorough job.", "Thorough investigation.", "She is very thorough."] },
+        
+        // Personality extras
+        { word: "affectionate", trans: "/əˈfekʃənət/", ru: "ласковый", def: "Showing fondness or tenderness.", ex: ["She is very affectionate.", "An affectionate hug.", "The dog is affectionate."] },
+        { word: "assertive", trans: "/əˈsɜːtɪv/", ru: "напористый", def: "Confident and forceful personality.", ex: ["You need to be assertive.", "She is assertive in meetings.", "He learned to be assertive."] },
+        { word: "bossy", trans: "/ˈbɒsi/", ru: "властный", def: "Fond of giving people orders.", ex: ["She is too bossy.", "Don't be so bossy.", "He has a bossy attitude."] },
+        { word: "mature", trans: "/məˈtʃʊə/", ru: "зрелый", def: "Fully developed physically.", ex: ["She is mature for her age.", "He acts mature.", "A mature decision."] },
+        { word: "moody", trans: "/ˈmuːdi/", ru: "капризный", def: "Given to unpredictable changes of mood.", ex: ["He is moody today.", "Teenagers can be moody.", "She gets moody."] },
+        { word: "outgoing", trans: "/ˌaʊtˈɡəʊɪ/", ru: "общительный", def: "Friendly and socially confident.", ex: ["She is very outgoing.", "Outgoing personality.", "You need to be outgoing."] },
+        { word: "stubborn", trans: "/ˈstʌbən/", ru: "упрямый", def: "Having dogged determination.", ex: ["He is too stubborn.", "She is stubborn.", "The child was stubborn."] },
+
+        // Phrases & Idioms
+        { word: "come across", trans: "/kʌm əkrɒs/", ru: "казаться", def: "To be perceived in a particular way.", ex: ["He comes across as arrogant.", "She comes across well.", "Did my message come across?"] },
+        { word: "deep down", trans: "/diːp daʊn/", ru: "в глубине души", def: "In one's true feelings.", ex: ["Deep down, he is kind.", "She knows it's wrong deep down.", "Deep down, I miss him."] },
+        { word: "on the surface", trans: "/ɒn ðə ˈsɜːfɪs/", ru: "на первый взгляд", def: "As things appear; superficially.", ex: ["On the surface, he seems happy.", "It looks easy on the surface.", "On the surface, it's a good deal."] },
+        { word: "a cold fish", trans: "/ə kəʊld fɪʃ/", ru: "холодный человек", def: "A person who is unfriendly.", ex: ["He is a bit of a cold fish.", "She can seem like a cold fish.", "Don't be a cold fish."] },
+        { word: "a real pain in the neck", trans: "/ə rɪəl pen ɪn ə nek/", ru: "зануда", def: "Someone or something very annoying.", ex: ["He is a real pain in the neck.", "Paperwork is a pain.", "Don't be a pain."] },
+        { word: "a soft touch", trans: "/ə sɒft tʌtʃ/", ru: "мягкотелый человек", def: "Easily persuaded to give money.", ex: ["She is a soft touch.", "He is a soft touch.", "Don't be a soft touch."] },
+        { word: "heart of gold", trans: "/hɑːt əv ɡəʊld/", ru: "золотое сердце", def: "A very kind and generous nature.", ex: ["She has a heart of gold.", "He has a heart of gold.", "Grandma has a heart of gold."] },
+        { word: "life and soul", trans: "/laɪf ənd səʊl/", ru: "душа компании", def: "Center of attention at a party.", ex: ["He is the life and soul.", "She was the life and soul.", "Be the life and soul."] },
+
+        // Extra words
+        { word: "impostor", trans: "/ɪmˈpɒstə/", ru: "самозванец", def: "Person who pretends to be someone else.", ex: ["She felt like an impostor.", "Exposed as an impostor.", "The impostor was caught."] },
+        { word: "fuel (v)", trans: "/ˈfjuːəl/", ru: "подпитывать", def: "To support or stimulate activity.", ex: ["Comments fueled the anger.", "Gasoline fuels the car.", "Rumors were fueled."] },
+        { word: "conclusively", trans: "/kənˈkluːsɪvli/", ru: "окончательно", def: "In a way that is impossible to doubt.", ex: ["Proved it conclusively.", "Cannot conclusively say.", "He won conclusively."] },
+        { word: "damning", trans: "/ˈdæmɪ/", ru: "обвинительный", def: "Causing someone to be condemned.", ex: ["Damning evidence.", "Damning description.", "The report was damning."] },
+        { word: "subsequent", trans: "/ˈsʌbsɪkwənt/", ru: "последующий", def: "Coming after something in time.", ex: ["Subsequent events.", "In subsequent years...", "Subsequent film."] },
+        { word: "preach", trans: "/priːtʃ/", ru: "проповедовать", def: "To deliver a sermon.", ex: ["He preaches about family.", "Don't preach to me.", "She preaches patience."] },
+        { word: "stroke", trans: "/strəʊk/", ru: "инсульт", def: "Sudden attack caused by blood flow.", ex: ["He suffered a stroke.", "She had a minor stroke.", "Stroke recovery."] }
+    ];
+
+    // --- RENDER VOCAB ---
+    function renderVocab() {
+        const adjGrid = document.getElementById('adj-grid');
+        const phraseGrid = document.getElementById('phrase-grid');
+        const extraGrid = document.getElementById('extra-grid');
+
+        vocabData.forEach(item => {
+            const btn = document.createElement('div');
+            btn.className = 'vocab-card';
+            btn.textContent = item.word;
+            btn.onclick = () => openModal(item);
+
+            if (item.word === "impostor" || item.word === "fuel (v)" || item.word === "conclusively" || 
+                item.word === "damning" || item.word === "subsequent" || item.word === "preach" || item.word === "stroke") {
+                extraGrid.appendChild(btn);
+            } else if (item.word.includes("come") || item.word.includes("deep") || item.word.includes("on the") || 
+                       item.word.includes("cold") || item.word.includes("pain") || item.word.includes("soft") || 
+                       item.word.includes("heart") || item.word.includes("life")) {
+                phraseGrid.appendChild(btn);
+            } else {
+                adjGrid.appendChild(btn);
+            }
+        });
+    }
+
+    // --- MODALS ---
+    function openModal(item) {
+        document.getElementById('m-word').textContent = item.word;
+        document.getElementById('m-trans').textContent = item.trans;
+        document.getElementById('m-trans-ru').textContent = item.ru;
+        document.getElementById('m-def').textContent = item.def;
+        document.getElementById('ex-1').textContent = "• " + item.ex[0];
+        document.getElementById('ex-2').textContent = "• " + item.ex[1];
+        document.getElementById('ex-3').textContent = "• " + item.ex[2];
+        document.getElementById('vocab-modal').classList.add('open');
+    }
+
+    function closeModal(e) {
+        if (e.target.id === 'vocab-modal') document.getElementById('vocab-modal').classList.remove('open');
+    }
+    function closeModalBtn() {
+        document.getElementById('vocab-modal').classList.remove('open');
+    }
+
+    // --- TOGGLE ANSWER KEY ---
+    function toggleAnswerKey(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.classList.toggle('show');
+        }
+    }
+
+    // --- AUTO-SAVE NOTES ---
+    function saveNotes() {
+        for (let i = 1; i <= 6; i++) {
+            const notes = document.getElementById(`notes-${i}`).value;
+            localStorage.setItem(`photo-notes-${i}`, notes);
+        }
+    }
+
+    function loadNotes() {
+        for (let i = 1; i <= 6; i++) {
+            const saved = localStorage.getItem(`photo-notes-${i}`);
+            if (saved) {
+                document.getElementById(`notes-${i}`).value = saved;
+            }
+        }
+    }
+
+    // --- NAVIGATION ---
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById(id).classList.add('active');
+    
+    // Map section IDs to button IDs
+    const btnMap = {
+        'vocab-grammar': 'btn-1',
+        'grammar-practice': 'btn-2',
+        'listening': 'btn-3',
+        'speaking': 'btn-4',
+        'vocab-practice': 'btn-5'
+    };
+    
+    if (btnMap[id]) {
+        document.getElementById(btnMap[id]).classList.add('active');
+    }
+    window.scrollTo(0, 0);
+}
+
+    // --- GRAMMAR TABS ---
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // --- QUIZ ---
+    function checkQuiz() {
+        const answers = { q1: 'c', q2: 'a', q3: 'b', q4: 'b', q5: 'b', q6: 'b', q7: 'a', q8: 'b', q9: 'a', q10: 'b' };
+        const explanations = {
+            q1: "Both 'I have' and 'I've got' are correct. 'I'm having' is incorrect.",
+            q2: "Correct! 'Had' (causative) - you arranged for someone else to paint it.",
+            q3: "Correct! 'I've got to' is for specific obligations.",
+            q4: "Correct! 'Has been' (present perfect) shows duration.",
+            q5: "Correct! Causative 'have' for negative events means they happened to you.",
+            q6: "Correct! We use 'had' for the past, NOT 'had got'.",
+            q7: "Correct! 'Having someone on' means joking.",
+            q8: "Correct! 'Hadn't taken' (past perfect) is used in third conditional.",
+            q9: "Correct! 'I've had it with' means you're fed up.",
+            q10: "Correct! 'I'm having problems' uses 'have' as a dynamic verb."
+        };
+
+        let score = 0;
+        for (let i = 1; i <= 10; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const feedback = document.getElementById(`fb${i}`);
+            
+            if (selected) {
+                if (selected.value === answers[`q${i}`]) {
+                    feedback.innerHTML = `✅ Correct! ${explanations[`q${i}`]}`;
+                    feedback.className = "feedback correct";
+                    score++;
+                } else {
+                    feedback.innerHTML = `❌ Incorrect. ${explanations[`q${i}`]}`;
+                    feedback.className = "feedback incorrect";
+                }
+            } else {
+                feedback.innerHTML = "⚠️ Please select an answer.";
+                feedback.className = "feedback incorrect";
+            }
+            feedback.style.display = 'block';
+        }
+        setTimeout(() => alert(`Your score: ${score}/10 (${score * 10}%)`), 500);
+    }
+
+    function resetQuiz() {
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+        document.querySelectorAll('.feedback').forEach(fb => {
+            fb.style.display = 'none';
+            fb.textContent = '';
+        });
+    }
+
+    // Initialize
+    renderVocab();
+    
+    // Auto-save notes functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        loadNotes();
+        for (let i = 1; i <= 6; i++) {
+            const textarea = document.getElementById(`notes-${i}`);
+            if (textarea) {
+                textarea.addEventListener('input', saveNotes);
+            }
+        }
+    });
+
+    // --- VOCABULARY EXERCISES ---
+    // Exercise 1: Personality Adjectives
+    const vocabEx1Answers = {
+        'v1-2': 'thorough',
+        'v1-3': 'bright',
+        'v1-4': 'straightforward',
+        'v1-5': 'determined',
+        'v1-6': 'self-sufficient',
+        'v1-7': 'sympathetic',
+        'v1-8': 'conscientious',
+        'v1-9': 'gentle',
+        'v1-10': 'steady',
+        'v1-11': 'spontaneous',
+        'v1-12': 'sarcastic'
+    };
+
+    const vocabEx2Answers = {
+        'v2-2a': 'on the surface',
+        'v2-2b': 'deep down',
+        'v2-3': 'a bit too',
+        'v2-4': 'on the whole',
+        'v2-5': 'a bit of a',
+        'v2-6': 'comes across'
+    };
+
+    const currentChoice = {
+        ex1: null,
+        ex2: null
+    };
+
+    function selectWord(el) {
+        const type = el.dataset.type;
+        document.querySelectorAll(`.word-choice[data-type="${type}"]`).forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+        currentChoice[type] = el.dataset.value;
+    }
+
+    function fillGap(el) {
+        const type = el.dataset.type;
+        const value = currentChoice[type];
+        if (!value) return;
+        el.textContent = value;
+        el.classList.add('filled');
+        el.dataset.value = value.toLowerCase();
+    }
+
+    function checkVocabEx1() {
+        let correct = 0;
+        const resultDiv = document.getElementById('vocab1-result');
+        for (let i = 2; i <= 12; i++) {
+            const gap = document.querySelector(`.click-gap[data-id="v1-${i}"]`);
+            const answer = (gap.dataset.value || gap.textContent).trim().toLowerCase();
+            const correctAnswer = vocabEx1Answers[`v1-${i}`];
+            if (answer === correctAnswer) {
+                correct++;
+                gap.style.backgroundColor = '#d1fae5';
+            } else {
+                gap.style.backgroundColor = '#fee2e2';
+            }
+        }
+        const score = correct + '/11';
+        const percentage = Math.round((correct / 11) * 100);
+        resultDiv.style.display = 'block';
+        resultDiv.style.backgroundColor = percentage >= 80 ? '#d1fae5' : '#fef3c7';
+        resultDiv.innerHTML = `<strong>Your Score: ${score} (${percentage}%)</strong>`;
+    }
+
+    function resetVocabEx1() {
+        for (let i = 2; i <= 12; i++) {
+            const gap = document.querySelector(`.click-gap[data-id="v1-${i}"]`);
+            gap.textContent = '________';
+            gap.dataset.value = '';
+            gap.style.backgroundColor = '';
+            gap.classList.remove('filled');
+        }
+        document.querySelectorAll('.word-choice[data-type="ex1"]').forEach(item => item.classList.remove('active'));
+        currentChoice.ex1 = null;
+        document.getElementById('vocab1-result').style.display = 'none';
+    }
+
+    function checkVocabEx2() {
+        let correct = 0;
+        const resultDiv = document.getElementById('vocab2-result');
+        ['v2-2a', 'v2-2b', 'v2-3', 'v2-4', 'v2-5', 'v2-6'].forEach(id => {
+            const gap = document.querySelector(`.click-gap[data-id="${id}"]`);
+            const answer = (gap.dataset.value || gap.textContent).trim().toLowerCase();
+            const correctAnswer = vocabEx2Answers[id];
+            if (answer === correctAnswer) {
+                correct++;
+                gap.style.backgroundColor = '#d1fae5';
+            } else {
+                gap.style.backgroundColor = '#fee2e2';
+            }
+        });
+        const score = correct + '/6';
+        const percentage = Math.round((correct / 6) * 100);
+        resultDiv.style.display = 'block';
+        resultDiv.style.backgroundColor = percentage >= 80 ? '#d1fae5' : '#fef3c7';
+        resultDiv.innerHTML = `<strong>Your Score: ${score} (${percentage}%)</strong>`;
+    }
+
+    function resetVocabEx2() {
+        ['v2-2a', 'v2-2b', 'v2-3', 'v2-4', 'v2-5', 'v2-6'].forEach(id => {
+            const gap = document.querySelector(`.click-gap[data-id="${id}"]`);
+            gap.textContent = '________';
+            gap.dataset.value = '';
+            gap.style.backgroundColor = '';
+            gap.classList.remove('filled');
+        });
+        document.querySelectorAll('.word-choice[data-type="ex2"]').forEach(item => item.classList.remove('active'));
+        currentChoice.ex2 = null;
+        document.getElementById('vocab2-result').style.display = 'none';
+    }
+
+    // Exercise 3: Idioms Matching
+    const vocabEx3Answers = {
+        'v3-1': 'B',
+        'v3-2': 'I',
+        'v3-3': 'A',
+        'v3-4': 'C',
+        'v3-5': 'E',
+        'v3-6': 'H',
+        'v3-7': 'J',
+        'v3-8': 'G',
+        'v3-9': 'F',
+        'v3-10': 'D'
+    };
+
+    function checkVocabEx3() {
+        let correct = 0;
+        const resultDiv = document.getElementById('vocab3-result');
+        
+        for (let i = 1; i <= 10; i++) {
+            const select = document.getElementById(`v3-${i}`);
+            const answer = select.value;
+            const correctAnswer = vocabEx3Answers[`v3-${i}`];
+            
+            if (answer === correctAnswer) {
+                correct++;
+                select.style.backgroundColor = '#d1fae5';
+            } else {
+                select.style.backgroundColor = '#fee2e2';
+            }
+        }
+        
+        const score = correct + '/10';
+        const percentage = Math.round((correct / 10) * 100);
+        resultDiv.style.display = 'block';
+        resultDiv.style.backgroundColor = percentage >= 80 ? '#d1fae5' : '#fef3c7';
+        resultDiv.innerHTML = `<strong>Your Score: ${score} (${percentage}%)</strong>`;
+    }
+
+    function resetVocabEx3() {
+        for (let i = 1; i <= 10; i++) {
+            const select = document.getElementById(`v3-${i}`);
+            select.value = '';
+            select.style.backgroundColor = '';
+        }
+        document.getElementById('vocab3-result').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>

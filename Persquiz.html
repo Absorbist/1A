@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What's Your Personality?</title>
+  <style>
+    :root {
+      --blue: #0879b9;
+      --orange: #f47b20;
+      --red: #f05243;
+      --green: #4caf50;
+      --ink: #252329;
+      --muted: #696872;
+      --paper: #fffaf0;
+      --card: rgba(255, 255, 255, 0.88);
+      --line: rgba(37, 35, 41, 0.14);
+      --shadow: 0 20px 50px rgba(48, 37, 20, 0.14);
+      --radius: 24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+ 
+    * {
+      box-sizing: border-box;
+    }
+ 
+    html {
+      scroll-behavior: smooth;
+    }
+ 
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(8, 121, 185, 0.12) 0 18%, transparent 19%),
+        radial-gradient(circle at 80% 24%, rgba(240, 82, 67, 0.12) 0 18%, transparent 19%),
+        radial-gradient(circle at 72% 82%, rgba(76, 175, 80, 0.16) 0 24%, transparent 25%),
+        linear-gradient(135deg, #fff7dc 0%, #fce4d4 46%, #e8f5dc 100%);
+    }
+ 
+    button,
+    input {
+      font: inherit;
+    }
+ 
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+ 
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 36px;
+      padding: 46px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      isolation: isolate;
+    }
+ 
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      left: 50%;
+      top: -84px;
+      transform: translateX(-50%) rotate(45deg);
+      background:
+        linear-gradient(90deg, transparent 0 49%, rgba(255,255,255,0.38) 50% 51%, transparent 52%),
+        linear-gradient(0deg, transparent 0 49%, rgba(255,255,255,0.38) 50% 51%, transparent 52%),
+        conic-gradient(from 45deg, var(--red), var(--blue), var(--orange), var(--green), var(--red));
+      border-radius: 50%;
+      z-index: -1;
+      opacity: 0.95;
+    }
+ 
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+ 
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 8vw, 6.8rem);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+    }
+ 
+    h1 span {
+      display: inline-block;
+      color: white;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: -0.04em;
+      text-shadow: 0 3px 16px rgba(0,0,0,0.16);
+    }
+ 
+    .intro {
+      width: min(720px, 100%);
+      margin: 22px 0 0;
+      color: #3f3b43;
+      font-size: clamp(1rem, 1.8vw, 1.22rem);
+      line-height: 1.65;
+    }
+ 
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 18px;
+      margin: 24px 0;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 30px rgba(48, 37, 20, 0.1);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+ 
+    .progress-wrap {
+      display: grid;
+      gap: 8px;
+    }
+ 
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+ 
+    .progress {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #efe8dc;
+    }
+ 
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--orange), var(--red), var(--green));
+      transition: width 220ms ease;
+    }
+ 
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+ 
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: white;
+      background: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      box-shadow: 0 10px 20px rgba(37, 35, 41, 0.16);
+    }
+ 
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 24px rgba(37, 35, 41, 0.2);
+    }
+ 
+    .btn:active {
+      transform: translateY(0);
+    }
+ 
+    .btn.secondary {
+      color: var(--ink);
+      background: #f3eee4;
+      box-shadow: none;
+    }
+ 
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+      transform: none;
+      box-shadow: none;
+    }
+ 
+    .quiz {
+      display: grid;
+      gap: 24px;
+    }
+ 
+    .section {
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: var(--shadow);
+    }
+ 
+    .section-header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 26px 28px;
+      color: white;
+    }
+ 
+    .section[data-section="A"] .section-header {
+      background: linear-gradient(135deg, var(--blue), #14a5d2);
+    }
+ 
+    .section[data-section="B"] .section-header {
+      background: linear-gradient(135deg, var(--orange), #ffad35);
+    }
+ 
+    .section[data-section="C"] .section-header {
+      background: linear-gradient(135deg, var(--red), #ff7b62);
+    }
+ 
+    .section[data-section="D"] .section-header {
+      background: linear-gradient(135deg, var(--green), #80c943);
+    }
+ 
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 1.6rem;
+      font-weight: 1000;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+ 
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+      line-height: 1;
+      font-weight: 1000;
+      text-transform: uppercase;
+    }
+ 
+    .section-subtitle {
+      margin: 8px 0 0;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+ 
+    .questions {
+      display: grid;
+      gap: 20px;
+      padding: 24px;
+    }
+ 
+    .question {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+ 
+    .question-top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+ 
+    .number {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 1000;
+      background: var(--ink);
+    }
+ 
+    .question h3 {
+      margin: 2px 0 0;
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      line-height: 1.32;
+    }
+ 
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+ 
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      min-height: 74px;
+      padding: 16px;
+      border: 2px solid transparent;
+      border-radius: 18px;
+      background: #fff;
+      cursor: pointer;
+      transition: border 160ms ease, transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+ 
+    .option:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(48, 37, 20, 0.1);
+    }
+ 
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+ 
+    .letter {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--ink);
+      background: #f2eee6;
+      font-weight: 1000;
+      text-transform: lowercase;
+    }
+ 
+    .option-text {
+      color: #3a363f;
+      line-height: 1.42;
+    }
+ 
+    .option:has(input:checked) {
+      border-color: currentColor;
+      background: linear-gradient(180deg, rgba(255,255,255,1), rgba(255,255,255,0.72));
+      box-shadow: 0 16px 28px rgba(48, 37, 20, 0.13);
+    }
+ 
+    .section[data-section="A"] .option:has(input:checked),
+    .section[data-section="A"] .question h3 {
+      color: var(--blue);
+    }
+ 
+    .section[data-section="B"] .option:has(input:checked),
+    .section[data-section="B"] .question h3 {
+      color: var(--orange);
+    }
+ 
+    .section[data-section="C"] .option:has(input:checked),
+    .section[data-section="C"] .question h3 {
+      color: var(--red);
+    }
+ 
+    .section[data-section="D"] .option:has(input:checked),
+    .section[data-section="D"] .question h3 {
+      color: var(--green);
+    }
+ 
+    .option:has(input:checked) .letter {
+      color: white;
+      background: currentColor;
+    }
+ 
+    mark {
+      padding: 0 4px;
+      border-radius: 5px;
+      background: #fff064;
+      color: inherit;
+    }
+ 
+    .results {
+      display: none;
+      margin-top: 26px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.8);
+      overflow: hidden;
+    }
+ 
+    .results.show {
+      display: block;
+    }
+ 
+    .result-hero {
+      padding: 34px;
+      color: white;
+      background: linear-gradient(135deg, #23202a, #4d4858);
+    }
+ 
+    .result-kicker {
+      margin: 0 0 8px;
+      color: rgba(255,255,255,0.72);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+ 
+    .result-name {
+      margin: 0;
+      font-size: clamp(2.4rem, 8vw, 5.6rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+ 
+    .result-combo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+ 
+    .pill {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: white;
+      font-weight: 1000;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+ 
+    .pill.blue {
+      background: var(--blue);
+    }
+ 
+    .pill.orange {
+      background: var(--orange);
+    }
+ 
+    .pill.red {
+      background: var(--red);
+    }
+ 
+    .pill.green {
+      background: var(--green);
+    }
+ 
+    .result-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding: 24px;
+    }
+ 
+    .result-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fffaf2;
+    }
+ 
+    .result-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+ 
+    .result-card p {
+      margin: 0;
+      color: #3a363f;
+      font-size: 1.08rem;
+      line-height: 1.55;
+    }
+ 
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 24px 24px;
+    }
+ 
+    .summary-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: #f4efe6;
+      color: #3a363f;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+ 
+    .summary-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+ 
+    .helper {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+ 
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      max-width: min(420px, calc(100% - 36px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: white;
+      background: var(--ink);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+ 
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+ 
+    @media (max-width: 820px) {
+      .page {
+        width: min(100% - 20px, 680px);
+        padding-top: 10px;
+      }
+ 
+      .hero {
+        padding: 30px 22px;
+        border-radius: 26px;
+      }
+ 
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+ 
+      .actions {
+        justify-content: stretch;
+      }
+ 
+      .btn {
+        flex: 1;
+      }
+ 
+      .section-header {
+        padding: 22px;
+      }
+ 
+      .questions {
+        padding: 14px;
+      }
+ 
+      .question {
+        padding: 16px;
+      }
+ 
+      .options,
+      .result-body,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+ 
+    @media print {
+      body {
+        background: white;
+      }
+ 
+      .toolbar,
+      .actions,
+      .toast {
+        display: none !important;
+      }
+ 
+      .hero,
+      .section,
+      .results {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Interactive personality quiz</p>
+      <h1 id="page-title">What’s <span>your</span> personality?</h1>
+      <p class="intro">
+        Answer all 12 questions. The quiz will calculate your four traits:
+        Planner or Spontaneous, Facts or Ideas, Head or Heart, and Introvert or Extrovert.
+      </p>
+      <p class="helper">Tip: choose the answer that sounds most like you, not the one you think is “best”.</p>
+    </section>
+ 
+    <div class="toolbar" aria-live="polite">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="progressText">0 of 12 answered</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" type="button" id="resetBtn">Reset</button>
+        <button class="btn" type="button" id="scoreBtn">Show my result</button>
+      </div>
+    </div>
+ 
+    <form class="quiz" id="quizForm"></form>
+ 
+    <section class="results" id="results" aria-live="polite" tabindex="-1">
+      <div class="result-hero">
+        <p class="result-kicker">Your personality type</p>
+        <h2 class="result-name" id="resultName"></h2>
+        <div class="result-combo" id="resultCombo"></div>
+      </div>
+      <div class="result-body">
+        <article class="result-card">
+          <h3>How you see yourself</h3>
+          <p id="selfDescription"></p>
+        </article>
+        <article class="result-card">
+          <h3>What you are like</h3>
+          <p id="likeDescription"></p>
+        </article>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="actions" style="padding: 0 24px 24px;">
+        <button class="btn secondary" type="button" id="printBtn">Print / save PDF</button>
+        <button class="btn" type="button" id="copyBtn">Copy result</button>
+      </div>
+    </section>
+  </main>
+ 
+  <div class="toast" id="toast" role="status"></div>
+ 
+  <script>
+    const sections = [
+      {
+        id: "A",
+        title: "Planner or Spontaneous",
+        color: "blue",
+        traits: { structured: "Planner", flexible: "Spontaneous" },
+        questions: [
+          {
+            text: "Are you...?",
+            options: [
+              "a perfectionist who hates leaving things unfinished",
+              "someone who hates being under pressure and tends to overprepare",
+              "a bit disorganized and forgetful",
+              "someone who <mark>puts things off</mark> until the last minute"
+            ]
+          },
+          {
+            text: "Imagine you have bought a piece of furniture that requires assembly. Which of these are you more likely to do?",
+            options: [
+              "Check that you have all the items and the tools you need before you start.",
+              "Carefully read the instructions and follow them <mark>to the letter</mark>.",
+              "Quickly read through the instructions to get the basic idea of what you have to do.",
+              "Start assembling it right away. Check the instructions only if you get stuck."
+            ]
+          },
+          {
+            text: "Before you go on holiday, which of these do you do?",
+            options: [
+              "Plan every detail of your holiday.",
+              "<mark>Put together</mark> a rough itinerary, but make sure you leave yourself plenty of free time.",
+              "Get an idea of what kinds of things you can do, but not make a decision until you get there.",
+              "Book the holiday at the last minute and plan hardly anything in advance."
+            ]
+          }
+        ]
+      },
+      {
+        id: "B",
+        title: "Facts or Ideas",
+        color: "orange",
+        traits: { structured: "Facts", flexible: "Ideas" },
+        questions: [
+          {
+            text: "Which option best describes what you wrote about the painting in b on page 8?",
+            options: [
+              "It’s basically a list of what appears in the painting.",
+              "It tells the story of what’s happening in the painting.",
+              "It tries to explain what the painting means.",
+              "It’s a lot of ideas that the painting made you think of."
+            ]
+          },
+          {
+            text: "You need to give a friend directions to your house in the country. Do you...?",
+            options: [
+              "write a list of detailed directions",
+              "give them the postcode and expect them to use a satnav",
+              "give rough directions",
+              "draw a simple map showing only the basic directions"
+            ]
+          },
+          {
+            text: "When you go shopping at the supermarket, do you...?",
+            options: [
+              "always go down the same aisles in the same order",
+              "carefully check prices and compare products",
+              "buy whatever <mark>catches your eye</mark>",
+              "<mark>go round</mark> a different way each time, according to what you want to buy"
+            ]
+          }
+        ]
+      },
+      {
+        id: "C",
+        title: "Head or Heart",
+        color: "red",
+        traits: { structured: "Head", flexible: "Heart" },
+        questions: [
+          {
+            text: "If an argument starts when you are with friends, do you...?",
+            options: [
+              "face it head-on and say what you think",
+              "try to find a solution yourself",
+              "try to keep everyone happy",
+              "do anything to avoid hurting people’s feelings"
+            ]
+          },
+          {
+            text: "Imagine you had the choice between two flats to rent. Would you...?",
+            options: [
+              "write what your ideal flat would be like and then see which one was the most similar",
+              "make a list of the pros and cons of each one",
+              "just go with <mark>your gut feeling</mark>",
+              "consider carefully how each flat would suit the other people living with you"
+            ]
+          },
+          {
+            text: "Imagine a friend of yours started going out with someone new, and they asked you for your opinion. If you really didn’t like the person, would you...?",
+            options: [
+              "tell them exactly what you thought",
+              "be honest, but as tactful as possible",
+              "try to avoid answering the question directly",
+              "tell <mark>a white lie</mark>"
+            ]
+          }
+        ]
+      },
+      {
+        id: "D",
+        title: "Introvert or Extrovert",
+        color: "green",
+        traits: { structured: "Introvert", flexible: "Extrovert" },
+        questions: [
+          {
+            text: "You are out with a group of friends. Do you...?",
+            options: [
+              "say hardly anything",
+              "say a little less than most people",
+              "talk a lot",
+              "do nearly all the talking"
+            ]
+          },
+          {
+            text: "When you meet a new group of people, do you...?",
+            options: [
+              "try to stay with people you already know",
+              "have to think hard about how to keep the conversation going",
+              "try to get to know as many people as possible",
+              "just enjoy yourself"
+            ]
+          },
+          {
+            text: "If your phone rings while you are in the middle of something, do you...?",
+            options: [
+              "ignore it and carry on with what you’re doing",
+              "answer it quickly, but say you’ll call back",
+              "have a conversation, but make sure you keep it short",
+              "welcome the interruption and enjoy a nice long chat"
+            ]
+          }
+        ]
+      }
+    ];
+ 
+    const results = {
+      "Planner|Facts|Head|Introvert": {
+        name: "Realist",
+        self: "mature, stable, conscientious",
+        like: "loyal, straightforward, good at meeting deadlines, respect facts and rules, can be obsessed with schedules, critical of others, may not have faith in other people’s abilities"
+      },
+      "Planner|Facts|Head|Extrovert": {
+        name: "Supervisor",
+        self: "stable, practical, sociable",
+        like: "natural organizer and administrator, irritated when people don’t follow procedures, other people find you bossy"
+      },
+      "Planner|Facts|Heart|Introvert": {
+        name: "Nurturer",
+        self: "gentle, conscientious, mature",
+        like: "caring, may have trouble making decisions that could hurt others, tend to avoid conflict, others may take advantage of you"
+      },
+      "Planner|Facts|Heart|Extrovert": {
+        name: "Provider",
+        self: "sympathetic, easy-going, steady",
+        like: "warm, caring, traditional, tend to avoid conflict, not afraid to express your beliefs"
+      },
+      "Planner|Ideas|Head|Introvert": {
+        name: "Mastermind",
+        self: "logical, thorough, bright",
+        like: "efficient, independent, rarely change your mind, critical of those who don’t understand you"
+      },
+      "Planner|Ideas|Head|Extrovert": {
+        name: "Leader",
+        self: "bright, independent, logical",
+        like: "organized, good at solving large-scale problems, can be critical and aggressive"
+      },
+      "Planner|Ideas|Heart|Introvert": {
+        name: "Counsellor",
+        self: "gentle, peaceful, cautious",
+        like: "relaxed and creative, deeply private, can be difficult to get to know"
+      },
+      "Planner|Ideas|Heart|Extrovert": {
+        name: "Mentor",
+        self: "intelligent, outgoing, sensitive",
+        like: "articulate, warm, lively, extremely sensitive to people’s needs, may become overbearing"
+      },
+      "Spontaneous|Facts|Head|Introvert": {
+        name: "Resolver",
+        self: "understanding, stable, easy-going",
+        like: "independent, rational, good at finding solutions, natural risk-taker, enjoy an adrenaline rush, often focus on short-term results, sometimes lose sight of the bigger picture"
+      },
+      "Spontaneous|Facts|Head|Extrovert": {
+        name: "Go-getter",
+        self: "inventive, enthusiastic, determined, alert",
+        like: "resourceful, tough-minded, may become frustrated by routines and constraints"
+      },
+      "Spontaneous|Facts|Heart|Introvert": {
+        name: "Peacemaker",
+        self: "steady, gentle, sympathetic",
+        like: "sensitive to the feelings of others and the world around you, can be self-critical, often difficult to get to know"
+      },
+      "Spontaneous|Facts|Heart|Extrovert": {
+        name: "Performer",
+        self: "enthusiastic, sociable, sensitive",
+        like: "fun-loving, outgoing, often a good motivator, can be unreliable"
+      },
+      "Spontaneous|Ideas|Head|Introvert": {
+        name: "Strategist",
+        self: "bright, logical, individualistic",
+        like: "quiet, easy-going, intellectually curious, logical, may be critical or sarcastic, can be insensitive to the emotional needs of others"
+      },
+      "Spontaneous|Ideas|Head|Extrovert": {
+        name: "Big Thinker",
+        self: "talkative, curious, logical, self-sufficient",
+        like: "ingenious, bored by routine, can be rude, rebellious, critical of others"
+      },
+      "Spontaneous|Ideas|Heart|Introvert": {
+        name: "Idealist",
+        self: "bright, forgiving, curious",
+        like: "generally easy-going, flexible, can be stubborn, may refuse to compromise"
+      },
+      "Spontaneous|Ideas|Heart|Extrovert": {
+        name: "Innovator",
+        self: "imaginative, sociable, sympathetic",
+        like: "energetic, sensitive, creative, sometimes illogical, rebellious, unfocused"
+      }
+    };
+ 
+    const form = document.getElementById("quizForm");
+    const progressText = document.getElementById("progressText");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressBar = document.getElementById("progressBar");
+    const scoreBtn = document.getElementById("scoreBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultsPanel = document.getElementById("results");
+    const resultName = document.getElementById("resultName");
+    const resultCombo = document.getElementById("resultCombo");
+    const selfDescription = document.getElementById("selfDescription");
+    const likeDescription = document.getElementById("likeDescription");
+    const summary = document.getElementById("summary");
+    const toast = document.getElementById("toast");
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const totalQuestions = sections.reduce((count, section) => count + section.questions.length, 0);
+ 
+    function renderQuiz() {
+      let questionNumber = 1;
+ 
+      sections.forEach((section) => {
+        const sectionElement = document.createElement("section");
+        sectionElement.className = "section";
+        sectionElement.dataset.section = section.id;
+        sectionElement.innerHTML = `
+          <header class="section-header">
+            <div class="badge">${section.id}</div>
+            <div>
+              <h2 class="section-title">${section.title}</h2>
+              <p class="section-subtitle">Mostly a/b = ${section.traits.structured}; mostly c/d = ${section.traits.flexible}</p>
+            </div>
+          </header>
+          <div class="questions"></div>
+        `;
+ 
+        const questionsElement = sectionElement.querySelector(".questions");
+ 
+        section.questions.forEach((question, index) => {
+          const name = `${section.id}${index + 1}`;
+          const questionElement = document.createElement("article");
+          questionElement.className = "question";
+          questionElement.innerHTML = `
+            <div class="question-top">
+              <div class="number">${questionNumber}</div>
+              <h3>${question.text}</h3>
+            </div>
+            <div class="options">
+              ${question.options.map((option, optionIndex) => {
+                const letter = String.fromCharCode(97 + optionIndex);
+                const side = optionIndex < 2 ? "structured" : "flexible";
+                return `
+                  <label class="option">
+                    <input type="radio" name="${name}" value="${side}" data-section="${section.id}" data-letter="${letter}">
+                    <span class="letter">${letter}</span>
+                    <span class="option-text">${option}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `;
+          questionsElement.appendChild(questionElement);
+          questionNumber += 1;
+        });
+ 
+        form.appendChild(sectionElement);
+      });
+    }
+ 
+    function getAnsweredCount() {
+      return [...new FormData(form).keys()].length;
+    }
+ 
+    function updateProgress() {
+      const answered = getAnsweredCount();
+      const percent = Math.round((answered / totalQuestions) * 100);
+      progressText.textContent = `${answered} of ${totalQuestions} answered`;
+      progressPercent.textContent = `${percent}%`;
+      progressBar.style.width = `${percent}%`;
+      scoreBtn.disabled = answered !== totalQuestions;
+    }
+ 
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timeout);
+      showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+ 
+    function calculateTraits() {
+      const formData = new FormData(form);
+      const traits = {};
+      const details = {};
+ 
+      sections.forEach((section) => {
+        const counts = { structured: 0, flexible: 0 };
+ 
+        section.questions.forEach((_, index) => {
+          const value = formData.get(`${section.id}${index + 1}`);
+          if (value) counts[value] += 1;
+        });
+ 
+        const traitKey = counts.structured > counts.flexible ? "structured" : "flexible";
+        traits[section.id] = section.traits[traitKey];
+        details[section.id] = {
+          section,
+          trait: traits[section.id],
+          counts
+        };
+      });
+ 
+      return { traits, details };
+    }
+ 
+    function renderResult() {
+      if (getAnsweredCount() !== totalQuestions) {
+        const firstUnanswered = [...form.querySelectorAll(".question")].find((question) => {
+          return !question.querySelector("input:checked");
+        });
+        showToast("Please answer every question before viewing your result.");
+        firstUnanswered?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+ 
+      const { traits, details } = calculateTraits();
+      const key = [traits.A, traits.B, traits.C, traits.D].join("|");
+      const result = results[key];
+ 
+      resultName.textContent = result.name;
+      selfDescription.textContent = result.self;
+      likeDescription.textContent = result.like;
+      resultCombo.innerHTML = `
+        <span class="pill blue">${traits.A}</span>
+        <span class="pill orange">${traits.B}</span>
+        <span class="pill red">${traits.C}</span>
+        <span class="pill green">${traits.D}</span>
+      `;
+      summary.innerHTML = sections.map((section) => {
+        const detail = details[section.id];
+        return `
+          <div class="summary-card">
+            <strong>${section.id}: ${detail.trait}</strong>
+            ${detail.counts.structured} answer(s) for ${section.traits.structured}; ${detail.counts.flexible} for ${section.traits.flexible}
+          </div>
+        `;
+      }).join("");
+ 
+      resultsPanel.classList.add("show");
+      resultsPanel.focus({ preventScroll: true });
+      resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+ 
+    function resetQuiz() {
+      form.reset();
+      resultsPanel.classList.remove("show");
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+ 
+    async function copyResult() {
+      const { traits } = calculateTraits();
+      const text = `My personality type is ${resultName.textContent}: ${traits.A} + ${traits.B} + ${traits.C} + ${traits.D}.`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Result copied to clipboard.");
+      } catch {
+        showToast(text);
+      }
+    }
+ 
+    renderQuiz();
+    updateProgress();
+ 
+    form.addEventListener("change", updateProgress);
+    scoreBtn.addEventListener("click", renderResult);
+    resetBtn.addEventListener("click", resetQuiz);
+    printBtn.addEventListener("click", () => window.print());
+    copyBtn.addEventListener("click", copyResult);
+  </script>
+</body>
+</html>
