@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Adventure! 🎮</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* ===== SHARED STYLES ===== */
+.screen { display: none; width: 100%; min-height: 100vh; padding: 20px; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 80px; min-height: 80px; padding: 16px 32px;
+  border: none; border-radius: 20px; cursor: pointer;
+  font-size: 28px; font-weight: 700; color: #fff;
+  transition: all 0.3s ease; touch-action: manipulation;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+.btn:active { transform: translateY(1px); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+
+.btn-blue { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.btn-green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.btn-red { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.btn-yellow { background: linear-gradient(135deg, #f6d365, #fda085); }
+.btn-purple { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+.btn-orange { background: linear-gradient(135deg, #ffecd2, #fcb69f); color: #333; }
+
+.btn-back {
+  position: absolute; top: 20px; left: 20px;
+  min-width: 60px; min-height: 60px; padding: 10px 20px;
+  font-size: 22px; z-index: 100;
+}
+
+.card {
+  background: #fff; border-radius: 20px; padding: 24px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+.speaker-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 50px; height: 50px; border: none; border-radius: 50%;
+  background: #4facfe; color: #fff; font-size: 24px;
+  cursor: pointer; transition: all 0.3s ease; touch-action: manipulation;
+}
+.speaker-btn:hover { background: #2196F3; transform: scale(1.1); }
+
+h1 { font-size: 48px; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+h2 { font-size: 40px; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); margin-bottom: 16px; }
+h3 { font-size: 32px; color: #333; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-container {
+  width: 80%; max-width: 700px; height: 30px;
+  background: rgba(255,255,255,0.3); border-radius: 15px;
+  margin: 16px 0; overflow: hidden;
+}
+.progress-bar {
+  height: 100%; background: linear-gradient(90deg, #43e97b, #38f9d7);
+  border-radius: 15px; transition: width 0.5s ease; width: 0%;
+}
+.progress-text { color: #fff; font-size: 20px; font-weight: 600; }
+
+/* ===== START SCREEN ===== */
+#start-screen { justify-content: center; gap: 30px; text-align: center; }
+#start-screen h1 { font-size: 64px; margin-bottom: 10px; }
+#start-screen .subtitle { font-size: 28px; color: rgba(255,255,255,0.9); margin-bottom: 20px; }
+.start-btn { min-width: 250px; min-height: 100px; font-size: 42px; }
+
+/* ===== MENU SCREEN ===== */
+#menu-screen { justify-content: center; gap: 20px; }
+.menu-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px; width: 90%; max-width: 1200px; margin: 20px 0;
+}
+.menu-card {
+  background: #fff; border-radius: 20px; padding: 30px;
+  text-align: center; cursor: pointer; transition: all 0.3s ease;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12); min-height: 160px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.menu-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+.menu-card .emoji { font-size: 56px; margin-bottom: 10px; }
+.menu-card .label { font-size: 28px; font-weight: 700; color: #333; }
+.menu-card.completed { border: 4px solid #43e97b; }
+.menu-card.completed::after { content: ' ⭐'; }
+
+/* ===== ACTIVITY 1: SPEECH BUBBLES ===== */
+#activity1 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); position: relative; }
+
+.speech-area {
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: 60px; width: 90%; max-width: 1000px; margin: 20px 0; flex-wrap: wrap;
+}
+.character-col {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 300px;
+}
+.character-emoji { font-size: 100px; }
+.speech-bubble {
+  min-width: 280px; min-height: 120px; padding: 20px;
+  background: #fff; border-radius: 20px; position: relative;
+  border: 3px dashed #aaa; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  font-size: 22px; color: #888; transition: all 0.3s ease; cursor: pointer;
+}
+.speech-bubble::after {
+  content: ''; position: absolute; bottom: -20px; left: 50%;
+  transform: translateX(-50%); width: 0; height: 0;
+  border-left: 15px solid transparent; border-right: 15px solid transparent;
+  border-top: 20px solid #fff;
+}
+.speech-bubble.highlight { border-color: #4facfe; background: #e3f2fd; }
+.speech-bubble.filled { border: 3px solid #43e97b; }
+.speech-bubble .placed-phrase {
+  background: #43e97b; color: #fff; padding: 8px 16px;
+  border-radius: 12px; font-size: 22px; font-weight: 600;
+}
+
+.phrase-cards {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; width: 90%; max-width: 1000px; margin-top: 20px;
+}
+.phrase-card {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; padding: 14px 22px; border-radius: 16px;
+  font-size: 22px; font-weight: 600; color: #333; cursor: pointer;
+  border: 3px solid transparent; transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.phrase-card:hover { transform: translateY(-2px); }
+.phrase-card.selected { border-color: #4facfe; background: #e3f2fd; }
+.phrase-card.correct { background: #43e97b; color: #fff; pointer-events: none; }
+.phrase-card.wrong { animation: shake 0.5s ease; }
+
+/* ===== ACTIVITY 2: ACTION MATCH ===== */
+#activity2 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); position: relative; }
+
+.match-area {
+  display: flex; justify-content: center; gap: 40px;
+  width: 90%; max-width: 900px; margin: 20px 0; flex-wrap: wrap;
+}
+.match-column {
+  display: flex; flex-direction: column; gap: 16px; min-width: 250px;
+}
+.match-box {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 220px; min-height: 80px; padding: 16px 24px;
+  background: #fff; border-radius: 20px; font-size: 28px; font-weight: 700;
+  cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative;
+}
+.match-box:hover { transform: translateY(-2px); }
+.match-box.selected { border-color: #4facfe; background: #e3f2fd; }
+.match-box.correct { border-color: #43e97b; background: #e8f5e9; pointer-events: none; }
+.match-box.wrong { animation: shake 0.5s ease; border-color: #f5576c; background: #fce4ec; }
+
+.match-lines {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 5;
+}
+
+/* ===== ACTIVITY 3: NUMBER POP ===== */
+#activity3 { background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%); position: relative; }
+
+.balloon-field {
+  position: relative; width: 95%; max-width: 1200px;
+  height: 500px; margin: 20px 0;
+}
+.balloon {
+  position: absolute; width: 100px; height: 130px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 900; color: #fff;
+  cursor: pointer; transition: transform 0.3s ease;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+  animation: bob 3s ease-in-out infinite;
+}
+.balloon::before {
+  content: ''; position: absolute; width: 100px; height: 120px;
+  border-radius: 50% 50% 50% 50%; top: 0; left: 0;
+  z-index: -1;
+}
+.balloon::after {
+  content: ''; position: absolute; bottom: -15px; left: 50%;
+  transform: translateX(-50%); width: 2px; height: 30px;
+  background: #999;
+}
+.balloon:hover { transform: scale(1.1); }
+.balloon.popped {
+  animation: pop 0.4s ease forwards;
+  pointer-events: none;
+}
+.balloon.wrong-pop { animation: wobble 0.5s ease; }
+
+.number-prompt {
+  font-size: 40px; color: #fff; font-weight: 700;
+  background: rgba(0,0,0,0.2); padding: 16px 40px;
+  border-radius: 20px; margin: 10px 0;
+}
+.score-display {
+  font-size: 32px; color: #fff; font-weight: 700;
+}
+
+/* Balloon colors */
+.balloon-red::before { background: radial-gradient(circle at 30% 30%, #ff6b6b, #ee5a24); }
+.balloon-blue::before { background: radial-gradient(circle at 30% 30%, #74b9ff, #0984e3); }
+.balloon-green::before { background: radial-gradient(circle at 30% 30%, #55efc4, #00b894); }
+.balloon-yellow::before { background: radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e); }
+.balloon-purple::before { background: radial-gradient(circle at 30% 30%, #a29bfe, #6c5ce7); }
+.balloon-pink::before { background: radial-gradient(circle at 30% 30%, #fd79a8, #e84393); }
+.balloon-orange::before { background: radial-gradient(circle at 30% 30%, #fab1a0, #e17055); }
+.balloon-teal::before { background: radial-gradient(circle at 30% 30%, #81ecec, #00cec9); }
+
+/* ===== ACTIVITY 4: WEEK TRAIN ===== */
+#activity4 { background: linear-gradient(135deg, #fddb92 0%, #d1fdff 100%); position: relative; }
+
+.train-track {
+  display: flex; align-items: center; gap: 0;
+  width: 95%; max-width: 1300px; margin: 30px 0;
+  overflow-x: auto; padding: 20px 0;
+}
+.train-engine {
+  font-size: 80px; min-width: 100px; text-align: center;
+  transition: transform 1.5s ease;
+}
+.train-car {
+  min-width: 140px; min-height: 90px; padding: 10px;
+  border: 3px dashed #aaa; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; color: #888;
+  cursor: pointer; transition: all 0.3s ease; background: rgba(255,255,255,0.5);
+  margin-left: -2px;
+}
+.train-car.highlight { border-color: #4facfe; background: #e3f2fd; }
+.train-car.filled {
+  border: 3px solid #43e97b; background: #e8f5e9;
+  color: #333; font-size: 18px;
+}
+.train-car.filled .day-text { font-weight: 700; }
+
+.day-cards {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; width: 90%; max-width: 1200px; margin-top: 20px;
+}
+.day-card {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; padding: 14px 22px; border-radius: 16px;
+  font-size: 22px; font-weight: 600; color: #333; cursor: pointer;
+  border: 3px solid transparent; transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.day-card:hover { transform: translateY(-2px); }
+.day-card.selected { border-color: #4facfe; background: #e3f2fd; }
+.day-card.placed { background: #43e97b; color: #fff; pointer-events: none; }
+
+.train-animate { animation: trainMove 3s ease forwards; }
+
+/* ===== ACTIVITY 5: AGENT MISSION ===== */
+#activity5 {
+  background: linear-gradient(135deg, #0c1445 0%, #1a237e 100%);
+  position: relative; color: #fff;
+}
+#activity5 h2 { color: #00ff88; text-shadow: 0 0 20px rgba(0,255,136,0.5); }
+
+.mission-card {
+  background: rgba(255,255,255,0.08); border: 2px solid #00ff88;
+  border-radius: 20px; padding: 40px; width: 90%; max-width: 800px;
+  text-align: center; margin: 20px 0;
+}
+.mission-title {
+  font-size: 28px; color: #00ff88; margin-bottom: 20px;
+  font-weight: 700; letter-spacing: 2px;
+}
+.mission-text { font-size: 30px; margin: 20px 0; line-height: 1.5; }
+.mission-emojis { font-size: 64px; margin: 20px 0; letter-spacing: 20px; }
+
+.mission-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 200px; min-height: 80px; padding: 16px 32px;
+  border: 2px solid #00ff88; border-radius: 20px;
+  background: rgba(0,255,136,0.1); color: #00ff88;
+  font-size: 26px; font-weight: 700; cursor: pointer;
+  transition: all 0.3s ease; margin: 8px;
+}
+.mission-btn:hover { background: rgba(0,255,136,0.2); transform: translateY(-2px); }
+.mission-btn.correct { background: #00ff88; color: #0c1445; }
+.mission-btn.wrong { background: #f5576c; color: #fff; border-color: #f5576c; }
+
+.mission-input {
+  font-size: 30px; padding: 16px 24px; border-radius: 16px;
+  border: 2px solid #00ff88; background: rgba(255,255,255,0.1);
+  color: #fff; text-align: center; width: 300px;
+  outline: none;
+}
+.mission-input:focus { background: rgba(255,255,255,0.15); }
+
+.timer-circle {
+  width: 200px; height: 200px; border-radius: 50%;
+  border: 8px solid #00ff88; display: flex; align-items: center;
+  justify-content: center; font-size: 64px; font-weight: 900;
+  color: #00ff88; margin: 20px auto; position: relative;
+  transition: all 0.3s ease;
+}
+.timer-circle.urgent { border-color: #f5576c; color: #f5576c; }
+
+.mission-counter {
+  font-size: 20px; color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+}
+
+/* ===== CELEBRATION SCREEN ===== */
+#celebration {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #fda085 100%);
+  justify-content: center; gap: 20px; text-align: center;
+}
+#celebration h1 { font-size: 56px; }
+.badge { font-size: 120px; animation: pulse 1s ease infinite; }
+.stars-earned { font-size: 36px; color: #fff; margin: 10px 0; }
+
+/* ===== FEEDBACK OVERLAY ===== */
+.feedback-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.5); z-index: 1000;
+}
+.feedback-overlay.show { display: flex; }
+.feedback-box {
+  background: #fff; border-radius: 30px; padding: 50px;
+  text-align: center; animation: bounceIn 0.5s ease;
+  max-width: 500px;
+}
+.feedback-box h2 { color: #333; font-size: 42px; }
+.feedback-box .emoji { font-size: 80px; margin: 20px 0; }
+
+/* ===== CONFETTI ===== */
+.confetti-piece {
+  position: fixed; width: 12px; height: 12px;
+  top: -20px; z-index: 2000; pointer-events: none;
+  animation: confettiFall 3s ease forwards;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-15px); }
+  40% { transform: translateX(15px); }
+  60% { transform: translateX(-10px); }
+  80% { transform: translateX(10px); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes pop {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-5deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes trainMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 200px)); }
+}
+
+@keyframes confettiFall {
+  0% { top: -20px; opacity: 1; }
+  100% { top: 110vh; opacity: 0; }
+}
+
+@keyframes starFloat {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+.star-particle {
+  position: absolute; font-size: 30px; pointer-events: none;
+  animation: starFloat 1.5s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div id="start-screen" class="screen active">
+  <h1>English Adventure! 🎮</h1>
+  <p class="subtitle">Learn English with fun activities!</p>
+  <button class="btn btn-green start-btn" onclick="showScreen('menu-screen')">
+    ▶ START
+  </button>
+</div>
+
+<!-- ===== MENU SCREEN ===== -->
+<div id="menu-screen" class="screen">
+  <h1 style="margin-top:20px;">Choose an Activity! 🌟</h1>
+  <div class="progress-container">
+    <div class="progress-bar" id="main-progress"></div>
+  </div>
+  <p class="progress-text" id="progress-text">0 / 5 completed</p>
+  <div class="menu-grid">
+    <div class="menu-card" id="menu-card-1" onclick="startActivity(1)">
+      <div class="emoji">💬</div>
+      <div class="label">Greetings</div>
+    </div>
+    <div class="menu-card" id="menu-card-2" onclick="startActivity(2)">
+      <div class="emoji">🎯</div>
+      <div class="label">Actions</div>
+    </div>
+    <div class="menu-card" id="menu-card-3" onclick="startActivity(3)">
+      <div class="emoji">🎈</div>
+      <div class="label">Numbers</div>
+    </div>
+    <div class="menu-card" id="menu-card-4" onclick="startActivity(4)">
+      <div class="emoji">🚂</div>
+      <div class="label">Days</div>
+    </div>
+    <div class="menu-card" id="menu-card-5" onclick="startActivity(5)">
+      <div class="emoji">🕵️</div>
+      <div class="label">Agent Mission</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ACTIVITY 1: SPEECH BUBBLES ===== -->
+<div id="activity1" class="screen">
+  <button class="btn btn-purple btn-back" onclick="backToMenu()">⬅ Menu</button>
+  <h2 style="margin-top:60px;">💬 Greetings & Pronouns</h2>
+  <div class="speech-area">
+    <div class="character-col">
+      <div class="speech-bubble" id="teacher-bubble" onclick="placePhraseInBubble('teacher')">
+        <span class="bubble-label">Teacher says...</span>
+      </div>
+      <div class="character-emoji">👩‍🏫</div>
+      <div style="font-size:24px;font-weight:700;color:#333;">Teacher</div>
+    </div>
+    <div class="character-col">
+      <div class="speech-bubble" id="student-bubble" onclick="placePhraseInBubble('student')">
+        <span class="bubble-label">Student says...</span>
+      </div>
+      <div class="character-emoji">👦</div>
+      <div style="font-size:24px;font-weight:700;color:#333;">Student</div>
+    </div>
+  </div>
+  <div class="phrase-cards" id="phrase-cards"></div>
+</div>
+
+<!-- ===== ACTIVITY 2: ACTION MATCH ===== -->
+<div id="activity2" class="screen">
+  <button class="btn btn-purple btn-back" onclick="backToMenu()">⬅ Menu</button>
+  <h2 style="margin-top:60px;">🎯 Action Match!</h2>
+  <p style="font-size:24px;color:#333;margin-bottom:10px;">Tap an emoji, then tap its matching word!</p>
+  <div class="match-area" id="match-area" style="position:relative;">
+    <svg class="match-lines" id="match-lines"></svg>
+    <div class="match-column" id="emoji-column"></div>
+    <div class="match-column" id="word-column"></div>
+  </div>
+</div>
+
+<!-- ===== ACTIVITY 3: NUMBER POP ===== -->
+<div id="activity3" class="screen">
+  <button class="btn btn-purple btn-back" onclick="backToMenu()">⬅ Menu</button>
+  <h2 style="margin-top:60px;">🎈 Number Pop!</h2>
+  <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;">
+    <div class="number-prompt" id="number-prompt">Find: 0</div>
+    <button class="speaker-btn" onclick="speakText(document.getElementById('number-prompt').dataset.target)">🔊</button>
+    <div class="score-display" id="number-score">Score: 0 / 11</div>
+  </div>
+  <div class="balloon-field" id="balloon-field"></div>
+</div>
+
+<!-- ===== ACTIVITY 4: WEEK TRAIN ===== -->
+<div id="activity4" class="screen">
+  <button class="btn btn-purple btn-back" onclick="backToMenu()">⬅ Menu</button>
+  <h2 style="margin-top:60px;">🚂 Week Train!</h2>
+  <p style="font-size:24px;color:#333;margin-bottom:10px;">Put the days in the correct order!</p>
+  <div class="train-track" id="train-track">
+    <div class="train-engine" id="train-engine">🚂</div>
+  </div>
+  <div class="day-cards" id="day-cards"></div>
+  <button class="btn btn-green" id="check-week-btn" style="display:none;margin-top:20px;" onclick="animateTrain()">
+    🚂 Check Week!
+  </button>
+</div>
+
+<!-- ===== ACTIVITY 5: AGENT MISSION ===== -->
+<div id="activity5" class="screen">
+  <button class="btn btn-purple btn-back" onclick="backToMenu()" style="border-color:#00ff88;">⬅ Menu</button>
+  <h2 style="margin-top:60px;">🕵️ Agent Mission</h2>
+  <div class="mission-counter" id="mission-counter">Mission 1 of 4</div>
+  <div class="mission-card" id="mission-card"></div>
+  <button class="btn mission-btn" id="next-mission-btn" style="display:none;" onclick="nextMission()">
+    Next Mission ➡
+  </button>
+</div>
+
+<!-- ===== CELEBRATION SCREEN ===== -->
+<div id="celebration" class="screen">
+  <div class="badge">🏅</div>
+  <h1>Mission Complete!</h1>
+  <p class="stars-earned" id="total-stars">⭐ You earned 5 stars! ⭐</p>
+  <p style="font-size:28px;color:rgba(255,255,255,0.9);margin:10px 0;">
+    You are an English Champion! 🏆
+  </p>
+  <button class="btn btn-green start-btn" onclick="resetAll()" style="margin-top:20px;">
+    🔄 Play Again
+  </button>
+</div>
+
+<!-- ===== FEEDBACK OVERLAY ===== -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-box" id="feedback-box">
+    <div class="emoji" id="feedback-emoji">⭐</div>
+    <h2 id="feedback-text">Great Job!</h2>
+    <button class="btn btn-green" style="margin-top:20px;" onclick="closeFeedback()">
+      Continue ➡
+    </button>
+  </div>
+</div>
+
+<script>
+// ===== GLOBAL STATE =====
+const completed = { 1: false, 2: false, 3: false, 4: false, 5: false };
+let totalStars = 0;
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function backToMenu() {
+  updateProgress();
+  showScreen('menu-screen');
+}
+
+function updateProgress() {
+  const count = Object.values(completed).filter(Boolean).length;
+  document.getElementById('main-progress').style.width = (count / 5 * 100) + '%';
+  document.getElementById('progress-text').textContent = count + ' / 5 completed';
+  for (let i = 1; i <= 5; i++) {
+    const card = document.getElementById('menu-card-' + i);
+    if (completed[i]) card.classList.add('completed');
+    else card.classList.remove('completed');
+  }
+  if (count === 5) {
+    setTimeout(() => {
+      showScreen('celebration');
+      launchConfetti();
+    }, 500);
+  }
+}
+
+function markComplete(activityNum) {
+  if (!completed[activityNum]) {
+    completed[activityNum] = true;
+    totalStars++;
+    document.getElementById('total-stars').textContent =
+      '⭐ You earned ' + totalStars + ' star' + (totalStars > 1 ? 's' : '') + '! ⭐';
+  }
+}
+
+function startActivity(num) {
+  showScreen('activity' + num);
+  if (num === 1) initActivity1();
+  if (num === 2) initActivity2();
+  if (num === 3) initActivity3();
+  if (num === 4) initActivity4();
+  if (num === 5) initActivity5();
+}
+
+// ===== SPEECH =====
+function speakText(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// ===== SOUND EFFECTS =====
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(523, ctx.currentTime);
+    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.5);
+  } catch (e) {}
+}
+
+function playBuzz() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } catch (e) {}
+}
+
+// ===== FEEDBACK =====
+function showFeedback(emoji, text, callback) {
+  document.getElementById('feedback-emoji').textContent = emoji;
+  document.getElementById('feedback-text').textContent = text;
+  document.getElementById('feedback-overlay').classList.add('show');
+  window._feedbackCallback = callback || null;
+}
+
+function closeFeedback() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+  if (window._feedbackCallback) {
+    window._feedbackCallback();
+    window._feedbackCallback = null;
+  }
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#f5576c', '#4facfe', '#43e97b', '#fda085', '#a18cd1', '#ffeaa7'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 1.5 + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (8 + Math.random() * 10) + 'px';
+    piece.style.height = (8 + Math.random() * 10) + 'px';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+
+function showStars(el) {
+  for (let i = 0; i < 6; i++) {
+    const star = document.createElement('span');
+    star.className = 'star-particle';
+    star.textContent = '⭐';
+    star.style.left = (Math.random() * 100 - 50) + 'px';
+    star.style.animationDelay = (Math.random() * 0.3) + 's';
+    el.style.position = 'relative';
+    el.appendChild(star);
+    setTimeout(() => star.remove(), 1800);
+  }
+}
+
+// ===== SHUFFLE =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ==========================================
+// ACTIVITY 1: SPEECH BUBBLES
+// ==========================================
+const teacherPhrases = ['I am', 'My name is', 'Nice to meet you'];
+const studentPhrases = ['You are', 'Your name is', "What's your name?"];
+const allPhrases = [...teacherPhrases, ...studentPhrases];
+let a1SelectedPhrase = null;
+let a1TeacherPlaced = [];
+let a1StudentPlaced = [];
+
+function initActivity1() {
+  a1SelectedPhrase = null;
+  a1TeacherPlaced = [];
+  a1StudentPlaced = [];
+
+  const tb = document.getElementById('teacher-bubble');
+  const sb = document.getElementById('student-bubble');
+  tb.innerHTML = '<span class="bubble-label">Teacher says...</span>';
+  sb.innerHTML = '<span class="bubble-label">Student says...</span>';
+  tb.classList.remove('filled', 'highlight');
+  sb.classList.remove('filled', 'highlight');
+
+  const container = document.getElementById('phrase-cards');
+  container.innerHTML = '';
+  shuffle(allPhrases).forEach(phrase => {
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+    card.dataset.phrase = phrase;
+    card.innerHTML = phrase +
+      ' <button class="speaker-btn" onclick="event.stopPropagation();speakText(\'' +
+      phrase.replace(/'/g, "\\'") + '\')">🔊</button>';
+    card.addEventListener('click', () => selectPhrase(card));
+    container.appendChild(card);
+  });
+}
+
+function selectPhrase(card) {
+  if (card.classList.contains('correct')) return;
+  document.querySelectorAll('.phrase-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  a1SelectedPhrase = card.dataset.phrase;
+  document.getElementById('teacher-bubble').classList.add('highlight');
+  document.getElementById('student-bubble').classList.add('highlight');
+}
+
+function placePhraseInBubble(target) {
+  if (!a1SelectedPhrase) return;
+
+  const phrase = a1SelectedPhrase;
+  const isTeacher = target === 'teacher';
+  const validPhrases = isTeacher ? teacherPhrases : studentPhrases;
+  const placed = isTeacher ? a1TeacherPlaced : a1StudentPlaced;
+  const bubble = document.getElementById(target + '-bubble');
+
+  if (validPhrases.includes(phrase) && !placed.includes(phrase)) {
+    placed.push(phrase);
+    const span = document.createElement('div');
+    span.className = 'placed-phrase';
+    span.textContent = phrase;
+    if (placed.length === 1) {
+      bubble.innerHTML = '';
+    }
+    bubble.appendChild(span);
+    bubble.classList.add('filled');
+
+    const card = document.querySelector('.phrase-card[data-phrase="' + phrase + '"]');
+    if (card) { card.classList.remove('selected'); card.classList.add('correct'); }
+
+    playChime();
+    speakText(phrase);
+    showStars(bubble);
+  } else {
+    const card = document.querySelector('.phrase-card.selected');
+    if (card) {
+      card.classList.add('wrong');
+      setTimeout(() => card.classList.remove('wrong', 'selected'), 500);
+    }
+    playBuzz();
+  }
+
+  a1SelectedPhrase = null;
+  document.getElementById('teacher-bubble').classList.remove('highlight');
+  document.getElementById('student-bubble').classList.remove('highlight');
+
+  if (a1TeacherPlaced.length === 3 && a1StudentPlaced.length === 3) {
+    setTimeout(() => {
+      markComplete(1);
+      showFeedback('⭐', 'Great Job!', () => {
+        updateProgress();
+        backToMenu();
+      });
+    }, 600);
+  }
+}
+
+// ==========================================
+// ACTIVITY 2: ACTION MATCH
+// ==========================================
+const actions = [
+  { emoji: '📖', word: 'read' },
+  { emoji: '💬', word: 'speak' },
+  { emoji: '👂', word: 'listen' },
+  { emoji: '🔄', word: 'repeat' },
+  { emoji: '✏️', word: 'write' },
+  { emoji: '📺', word: 'watch' }
+];
+let a2Selected = null;
+let a2Matched = 0;
+
+function initActivity2() {
+  a2Selected = null;
+  a2Matched = 0;
+
+  const emojiCol = document.getElementById('emoji-column');
+  const wordCol = document.getElementById('word-column');
+  const svg = document.getElementById('match-lines');
+  emojiCol.innerHTML = '';
+  wordCol.innerHTML = '';
+  svg.innerHTML = '';
+
+  actions.forEach(a => {
+    const box = document.createElement('div');
+    box.className = 'match-box';
+    box.dataset.type = 'emoji';
+    box.dataset.word = a.word;
+    box.id = 'emoji-' + a.word;
+    box.textContent = a.emoji;
+    box.addEventListener('click', () => selectMatch(box));
+    emojiCol.appendChild(box);
+  });
+
+  shuffle(actions).forEach(a => {
+    const box = document.createElement('div');
+    box.className = 'match-box';
+    box.dataset.type = 'word';
+    box.dataset.word = a.word;
+    box.id = 'word-' + a.word;
+    box.innerHTML = a.word +
+      ' <button class="speaker-btn" onclick="event.stopPropagation();speakText(\'' +
+      a.word + '\')" style="font-size:18px;width:40px;height:40px;">🔊</button>';
+    box.addEventListener('click', () => selectMatch(box));
+    wordCol.appendChild(box);
+  });
+}
+
+function selectMatch(box) {
+  if (box.classList.contains('correct')) return;
+
+  if (!a2Selected) {
+    box.classList.add('selected');
+    a2Selected = box;
+  } else {
+    if (a2Selected === box) {
+      box.classList.remove('selected');
+      a2Selected = null;
+      return;
+    }
+    if (a2Selected.dataset.type === box.dataset.type) {
+      a2Selected.classList.remove('selected');
+      box.classList.add('selected');
+      a2Selected = box;
+      return;
+    }
+
+    const word1 = a2Selected.dataset.word;
+    const word2 = box.dataset.word;
+
+    if (word1 === word2) {
+      a2Selected.classList.remove('selected');
+      a2Selected.classList.add('correct');
+      box.classList.add('correct');
+      playChime();
+      speakText(word1);
+      drawLine(a2Selected, box);
+      showStars(box);
+      a2Matched++;
+
+      if (a2Matched === 6) {
+        setTimeout(() => {
+          markComplete(2);
+          launchConfetti();
+          showFeedback('🎉', 'Excellent!', () => {
+            updateProgress();
+            backToMenu();
+          });
+        }, 600);
+      }
+    } else {
+      a2Selected.classList.add('wrong');
+      box.classList.add('wrong');
+      playBuzz();
+      setTimeout(() => {
+        a2Selected.classList.remove('selected', 'wrong');
+        box.classList.remove('wrong');
+        a2Selected = null;
+      }, 500);
+      return;
+    }
+    a2Selected = null;
+  }
+}
+
+function drawLine(el1, el2) {
+  const svg = document.getElementById('match-lines');
+  const area = document.getElementById('match-area');
+  const rect = area.getBoundingClientRect();
+  const r1 = el1.getBoundingClientRect();
+  const r2 = el2.getBoundingClientRect();
+
+  const x1 = r1.right - rect.left;
+  const y1 = r1.top + r1.height / 2 - rect.top;
+  const x2 = r2.left - rect.left;
+  const y2 = r2.top + r2.height / 2 - rect.top;
+
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1);
+  line.setAttribute('y1', y1);
+  line.setAttribute('x2', x2);
+  line.setAttribute('y2', y2);
+  line.setAttribute('stroke', '#43e97b');
+  line.setAttribute('stroke-width', '3');
+  line.setAttribute('stroke-dasharray', '8,4');
+  svg.appendChild(line);
+}
+
+// ==========================================
+// ACTIVITY 3: NUMBER POP
+// ==========================================
+const numberWords = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+let a3Remaining = [];
+let a3Target = 0;
+let a3Score = 0;
+
+function initActivity3() {
+  a3Remaining = [...Array(11).keys()];
+  a3Score = 0;
+  shuffle(a3Remaining);
+  pickNextNumber();
+  renderBalloons();
+}
+
+function pickNextNumber() {
+  if (a3Remaining.length === 0) return;
+  a3Target = a3Remaining[Math.floor(Math.random() * a3Remaining.length)];
+  const prompt = document.getElementById('number-prompt');
+  prompt.textContent = 'Find: ' + a3Target + ' (' + numberWords[a3Target] + ')';
+  prompt.dataset.target = numberWords[a3Target];
+  document.getElementById('number-score').textContent = 'Score: ' + a3Score + ' / 11';
+}
+
+function renderBalloons() {
+  const field = document.getElementById('balloon-field');
+  field.innerHTML = '';
+  const colors = ['balloon-red','balloon-blue','balloon-green','balloon-yellow',
+                  'balloon-purple','balloon-pink','balloon-orange','balloon-teal'];
+  const positions = [];
+
+  a3Remaining.forEach((num, i) => {
+    const balloon = document.createElement('div');
+    balloon.className = 'balloon ' + colors[num % colors.length];
+    balloon.textContent = num;
+    balloon.dataset.num = num;
+    balloon.style.animationDelay = (Math.random() * 2) + 's';
+
+    let x, y, attempts = 0;
+    do {
+      x = Math.random() * 85 + 5;
+      y = Math.random() * 70 + 5;
+      attempts++;
+    } while (attempts < 50 && positions.some(p =>
+      Math.abs(p.x - x) < 10 && Math.abs(p.y - y) < 15));
+    positions.push({ x, y });
+
+    balloon.style.left = x + '%';
+    balloon.style.top = y + '%';
+    balloon.addEventListener('click', () => popBalloon(balloon, num));
+    field.appendChild(balloon);
+  });
+}
+
+function popBalloon(balloon, num) {
+  if (num === a3Target) {
+    balloon.classList.add('popped');
+    playChime();
+    speakText(numberWords[num]);
+    a3Score++;
+    a3Remaining = a3Remaining.filter(n => n !== num);
+
+    if (a3Remaining.length === 0) {
+      document.getElementById('number-score').textContent = 'Score: 11 / 11';
+      setTimeout(() => {
+        markComplete(3);
+        showFeedback('🎈', 'Number Master!', () => {
+          updateProgress();
+          backToMenu();
+        });
+      }, 600);
+    } else {
+      setTimeout(() => {
+        pickNextNumber();
+        renderBalloons();
+      }, 500);
+    }
+  } else {
+    balloon.classList.add('wrong-pop');
+    playBuzz();
+    setTimeout(() => balloon.classList.remove('wrong-pop'), 500);
+  }
+}
+
+// ==========================================
+// ACTIVITY 4: WEEK TRAIN
+// ==========================================
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let a4SelectedDay = null;
+let a4Placed = 0;
+
+function initActivity4() {
+  a4SelectedDay = null;
+  a4Placed = 0;
+  document.getElementById('check-week-btn').style.display = 'none';
+
+  const track = document.getElementById('train-track');
+  const engine = document.getElementById('train-engine');
+  engine.style.animation = 'none';
+  engine.classList.remove('train-animate');
+  track.innerHTML = '';
+  track.appendChild(engine);
+
+  for (let i = 0; i < 7; i++) {
+    const car = document.createElement('div');
+    car.className = 'train-car';
+    car.dataset.slot = i;
+    car.textContent = (i + 1);
+    car.addEventListener('click', () => placeDayInSlot(car, i));
+    track.appendChild(car);
+  }
+
+  const container = document.getElementById('day-cards');
+  container.innerHTML = '';
+  shuffle(days).forEach(day => {
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.dataset.day = day;
+    card.innerHTML = day +
+      ' <button class="speaker-btn" onclick="event.stopPropagation();speakText(\'' +
+      day + '\')" style="font-size:18px;width:40px;height:40px;">🔊</button>';
+    card.addEventListener('click', () => selectDay(card));
+    container.appendChild(card);
+  });
+}
+
+function selectDay(card) {
+  if (card.classList.contains('placed')) return;
+  document.querySelectorAll('.day-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  a4SelectedDay = card.dataset.day;
+  document.querySelectorAll('.train-car:not(.filled)').forEach(c => c.classList.add('highlight'));
+}
+
+function placeDayInSlot(car, slotIndex) {
+  if (!a4SelectedDay || car.classList.contains('filled')) return;
+
+  if (days[slotIndex] === a4SelectedDay) {
+    car.classList.remove('highlight');
+    car.classList.add('filled');
+    car.innerHTML = '<span class="day-text">' + a4SelectedDay + '</span>';
+    playChime();
+    speakText(a4SelectedDay);
+    showStars(car);
+
+    const card = document.querySelector('.day-card[data-day="' + a4SelectedDay + '"]');
+    if (card) { card.classList.remove('selected'); card.classList.add('placed'); }
+
+    a4SelectedDay = null;
+    a4Placed++;
+    document.querySelectorAll('.train-car').forEach(c => c.classList.remove('highlight'));
+
+    if (a4Placed === 7) {
+      document.getElementById('check-week-btn').style.display = 'inline-flex';
+    }
+  } else {
+    const card = document.querySelector('.day-card.selected');
+    if (card) {
+      card.classList.add('wrong');
+      setTimeout(() => card.classList.remove('wrong', 'selected'), 500);
+      card.style.animation = 'shake 0.5s ease';
+      setTimeout(() => card.style.animation = '', 500);
+    }
+    playBuzz();
+    a4SelectedDay = null;
+    document.querySelectorAll('.train-car').forEach(c => c.classList.remove('highlight'));
+  }
+}
+
+function animateTrain() {
+  document.getElementById('check-week-btn').style.display = 'none';
+  const track = document.getElementById('train-track');
+  track.style.transition = 'transform 3s ease';
+  track.style.transform = 'translateX(110vw)';
+
+  setTimeout(() => {
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0)';
+    markComplete(4);
+    showFeedback('🚂', 'Perfect Week!', () => {
+      updateProgress();
+      backToMenu();
+    });
+  }, 3200);
+}
+
+// ==========================================
+// ACTIVITY 5: AGENT MISSION
+// ==========================================
+let a5Mission = 0;
+let a5Timer = null;
+
+function initActivity5() {
+  a5Mission = 0;
+  loadMission();
+}
+
+function loadMission() {
+  const card = document.getElementById('mission-card');
+  const counter = document.getElementById('mission-counter');
+  const nextBtn = document.getElementById('next-mission-btn');
+  nextBtn.style.display = 'none';
+  counter.textContent = 'Mission ' + (a5Mission + 1) + ' of 4';
+
+  if (a5Mission === 0) loadMission1(card);
+  else if (a5Mission === 1) loadMission2(card);
+  else if (a5Mission === 2) loadMission3(card);
+  else if (a5Mission === 3) loadMission4(card);
+}
+
+function missionCorrect() {
+  playChime();
+  document.getElementById('next-mission-btn').style.display = 'inline-flex';
+}
+
+function nextMission() {
+  a5Mission++;
+  if (a5Mission >= 4) {
+    markComplete(5);
+    showFeedback('🕵️', 'All Missions Complete!', () => {
+      updateProgress();
+      backToMenu();
+    });
+  } else {
+    loadMission();
+  }
+}
+
+// Mission 1
+function loadMission1(card) {
+  card.innerHTML = `
+    <div class="mission-title">MISSION 1: Watch / Listen / Read</div>
+    <div class="mission-emojis">👁️ 👂 📖</div>
+    <div class="mission-text">I use my eyes to ___</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">
+      <button class="mission-btn" onclick="checkMission1(this,'watch')">watch</button>
+      <button class="mission-btn" onclick="checkMission1(this,'listen')">listen</button>
+      <button class="mission-btn" onclick="checkMission1(this,'read')">read</button>
+    </div>
+    <div id="m1-feedback" style="margin-top:16px;font-size:28px;"></div>
+  `;
+}
+function checkMission1(btn, answer) {
+  const btns = btn.parentElement.querySelectorAll('.mission-btn');
+  if (answer === 'watch') {
+    btn.classList.add('correct');
+    document.getElementById('m1-feedback').textContent = '✅ Correct!';
+    speakText('I use my eyes to watch');
+    btns.forEach(b => b.style.pointerEvents = 'none');
+    missionCorrect();
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('m1-feedback').textContent = '❌ Try again!';
+    playBuzz();
+    setTimeout(() => { btn.classList.remove('wrong'); document.getElementById('m1-feedback').textContent = ''; }, 1000);
+  }
+}
+
+// Mission 2
+function loadMission2(card) {
+  card.innerHTML = `
+    <div class="mission-title">MISSION 2: I / You Grammar</div>
+    <div class="mission-emojis">👩‍🏫 👦</div>
+    <div class="mission-text">Teacher says: "I am Ms. Smith."<br>You say: ___</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;">
+      <button class="mission-btn" onclick="checkMission2(this,'correct')">I am the student</button>
+      <button class="mission-btn" onclick="checkMission2(this,'wrong')">You are the student</button>
+    </div>
+    <div id="m2-feedback" style="margin-top:16px;font-size:28px;"></div>
+  `;
+}
+function checkMission2(btn, answer) {
+  const btns = btn.parentElement.querySelectorAll('.mission-btn');
+  if (answer === 'correct') {
+    btn.classList.add('correct');
+    document.getElementById('m2-feedback').textContent = '✅ Correct!';
+    speakText('I am the student');
+    btns.forEach(b => b.style.pointerEvents = 'none');
+    missionCorrect();
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('m2-feedback').textContent = '❌ Try again!';
+    playBuzz();
+    setTimeout(() => { btn.classList.remove('wrong'); document.getElementById('m2-feedback').textContent = ''; }, 1000);
+  }
+}
+
+// Mission 3
+function loadMission3(card) {
+  card.innerHTML = `
+    <div class="mission-title">MISSION 3: Spelling</div>
+    <div class="mission-text" style="letter-spacing:8px;font-size:40px;">W-E-E-K</div>
+    <div class="mission-text">Type the word:</div>
+    <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:16px;">
+      <input class="mission-input" id="m3-input" type="text" placeholder="Type here..."
+        onkeydown="if(event.key==='Enter')checkMission3()" autocomplete="off" autocapitalize="off">
+      <button class="mission-btn" onclick="checkMission3()">Submit</button>
+    </div>
+    <div id="m3-feedback" style="margin-top:16px;font-size:28px;"></div>
+  `;
+  setTimeout(() => document.getElementById('m3-input').focus(), 300);
+}
+function checkMission3() {
+  const val = document.getElementById('m3-input').value.trim().toLowerCase();
+  if (val === 'week') {
+    document.getElementById('m3-feedback').innerHTML = '✅ <span style="color:#00ff88;font-size:40px;">✓</span> Correct!';
+    speakText('week');
+    document.getElementById('m3-input').disabled = true;
+    missionCorrect();
+  } else {
+    document.getElementById('m3-feedback').textContent = '❌ Try again!';
+    playBuzz();
+    setTimeout(() => document.getElementById('m3-feedback').textContent = '', 1000);
+  }
+}
+
+// Mission 4
+function loadMission4(card) {
+  card.innerHTML = `
+    <div class="mission-title">MISSION 4: Just a Minute!</div>
+    <div class="mission-text">Press the button and wait!</div>
+    <div style="margin:20px 0;">
+      <button class="mission-btn" id="m4-start-btn" onclick="startTimer()" style="font-size:32px;min-height:100px;min-width:300px;">
+        Just a minute! ⏱️
+      </button>
+    </div>
+    <div class="timer-circle" id="m4-timer" style="display:none;">10</div>
+    <div id="m4-feedback" style="margin-top:16px;font-size:28px;"></div>
+  `;
+}
+function startTimer() {
+  document.getElementById('m4-start-btn').style.display = 'none';
+  const circle = document.getElementById('m4-timer');
+  circle.style.display = 'flex';
+  let count = 10;
+  circle.textContent = count;
+  speakText('Just a minute!');
+
+  if (a5Timer) clearInterval(a5Timer);
+  a5Timer = setInterval(() => {
+    count--;
+    circle.textContent = count;
+    if (count <= 3) circle.classList.add('urgent');
+
+    const scale = count / 10;
+    circle.style.transform = 'scale(' + (0.5 + scale * 0.5) + ')';
+
+    if (count <= 0) {
+      clearInterval(a5Timer);
+      circle.textContent = '0';
+      circle.style.transform = 'scale(0.5)';
+      document.getElementById('m4-feedback').innerHTML =
+        '<span style="animation:pulse 0.5s ease infinite;display:inline-block;">⏰ Time\'s up, Agent!</span>';
+      speakText("Time's up, Agent!");
+      missionCorrect();
+    }
+  }, 1000);
+}
+
+// ===== RESET ALL =====
+function resetAll() {
+  for (let i = 1; i <= 5; i++) completed[i] = false;
+  totalStars = 0;
+  document.getElementById('total-stars').textContent = '⭐ You earned 0 stars! ⭐';
+  updateProgress();
+  showScreen('menu-screen');
+}
+</script>
+</body>
+</html>
