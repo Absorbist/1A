@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Practice - Units 7 & 8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f9ff 0%, #fef3c7 50%, #fce7f3 100%); min-height: 100vh; }
+
+        .card { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.6); }
+        .section-7a { --accent: #2563eb; --accent-light: #dbeafe; --accent-ring: rgba(37,99,235,0.2); }
+        .section-7b { --accent: #9333ea; --accent-light: #f3e8ff; --accent-ring: rgba(147,51,234,0.2); }
+        .section-8a { --accent: #dc2626; --accent-light: #fee2e2; --accent-ring: rgba(220,38,38,0.2); }
+        .section-8b { --accent: #0891b2; --accent-light: #cffafe; --accent-ring: rgba(8,145,178,0.2); }
+
+        .unit-badge { display: inline-block; font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 9999px; letter-spacing: 0.05em; text-transform: uppercase; }
+        .badge-7a { background: #dbeafe; color: #1d4ed8; }
+        .badge-7b { background: #f3e8ff; color: #7c3aed; }
+        .badge-8a { background: #fee2e2; color: #dc2626; }
+        .badge-8b { background: #cffafe; color: #0e7490; }
+
+        .word-chip {
+            display: inline-flex; align-items: center; padding: 0.45rem 1rem;
+            border-radius: 9999px; border: 2px solid #e2e8f0; background: #fff;
+            cursor: pointer; user-select: none; font-size: 0.9rem; font-weight: 500;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .word-chip:hover { border-color: #94a3b8; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.06); }
+        .word-chip.used { opacity: 0.35; pointer-events: none; border-style: dashed; }
+        .word-chip.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .word-chip.incorrect { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+        .drop-zone {
+            min-height: 42px; border: 2px dashed #cbd5e1; border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center; padding: 0.3rem 0.75rem;
+            transition: all 0.2s; cursor: pointer; background: #f8fafc; min-width: 140px;
+        }
+        .drop-zone:hover { border-color: #3b82f6; background: #eff6ff; }
+        .drop-zone.filled { border-style: solid; border-color: #3b82f6; background: #eff6ff; font-weight: 600; color: #1e40af; }
+        .drop-zone.correct { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+        .drop-zone.incorrect { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+        .option-btn {
+            padding: 0.5rem 1rem; border: 2px solid #e2e8f0; border-radius: 0.5rem;
+            cursor: pointer; transition: all 0.2s; background: #fff; font-size: 0.9rem;
+        }
+        .option-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+        .option-btn.selected { border-color: #3b82f6; background: #dbeafe; color: #1e40af; font-weight: 600; }
+        .option-btn.correct { border-color: #10b981; background: #d1fae5; color: #065f46; }
+        .option-btn.incorrect { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+
+        .flip-card { perspective: 600px; cursor: pointer; height: 160px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1rem;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 1rem; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .flip-front { background: #fff; border: 2px solid #e2e8f0; }
+        .flip-back { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff; transform: rotateY(180deg); }
+
+        .scramble-input {
+            border: 2px solid #e2e8f0; border-radius: 0.5rem; padding: 0.5rem 1rem;
+            font-size: 1rem; text-align: center; width: 100%; max-width: 250px;
+            transition: border-color 0.2s; outline: none;
+        }
+        .scramble-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .scramble-input.correct { border-color: #10b981; background: #ecfdf5; }
+        .scramble-input.incorrect { border-color: #ef4444; background: #fef2f2; }
+
+        .tab-btn { transition: all 0.25s; position: relative; }
+        .tab-btn::after { content: ''; position: absolute; bottom: -2px; left: 50%; width: 0; height: 3px; background: #2563eb; border-radius: 3px; transition: all 0.25s; transform: translateX(-50%); }
+        .tab-btn.active::after { width: 70%; }
+
+        .progress-ring { transition: stroke-dashoffset 0.6s ease; }
+
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        .pop { animation: pop 0.3s ease; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+        .shake { animation: shake 0.35s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.4s ease; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <header class="card rounded-2xl shadow-lg p-6 text-center fade-up">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-1">Vocabulary Practice</h1>
+        <p class="text-gray-500 mb-4">Units 7A &bull; 7B &bull; 8A &bull; 8B</p>
+
+        <!-- Progress Ring -->
+        <div class="flex items-center justify-center gap-4 mb-4">
+            <svg width="64" height="64" class="drop-shadow">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+                <circle id="prog-ring" class="progress-ring" cx="32" cy="32" r="28" fill="none" stroke="#2563eb" stroke-width="6"
+                        stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" transform="rotate(-90 32 32)"/>
+                <text id="prog-pct" x="32" y="37" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="700">0%</text>
+            </svg>
+            <div class="text-left">
+                <p id="score-text" class="text-sm font-semibold text-gray-700">0 / 0 correct</p>
+                <p id="timer-text" class="text-xs text-gray-400">00:00</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="checkAll()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-lg shadow transition text-sm">Check All</button>
+            <button onclick="showAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg shadow transition text-sm">Show Answers</button>
+            <button onclick="resetAll()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-5 rounded-lg shadow transition text-sm">Reset</button>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="card rounded-2xl shadow p-2 flex flex-wrap justify-center gap-1 fade-up" style="animation-delay:.05s">
+        <button class="tab-btn px-4 py-2 rounded-lg font-semibold text-sm text-gray-500 hover:text-blue-600 active" data-tab="ex1" onclick="switchTab('ex1',this)">1. Category Sort</button>
+        <button class="tab-btn px-4 py-2 rounded-lg font-semibold text-sm text-gray-500 hover:text-blue-600" data-tab="ex2" onclick="switchTab('ex2',this)">2. Fill the Gap</button>
+        <button class="tab-btn px-4 py-2 rounded-lg font-semibold text-sm text-gray-500 hover:text-blue-600" data-tab="ex3" onclick="switchTab('ex3',this)">3. Multiple Choice</button>
+        <button class="tab-btn px-4 py-2 rounded-lg font-semibold text-sm text-gray-500 hover:text-blue-600" data-tab="ex4" onclick="switchTab('ex4',this)">4. Flashcards</button>
+        <button class="tab-btn px-4 py-2 rounded-lg font-semibold text-sm text-gray-500 hover:text-blue-600" data-tab="ex5" onclick="switchTab('ex5',this)">5. Unscramble</button>
+    </nav>
+
+    <!-- Exercise 1: Category Sort -->
+    <section id="tab-ex1" class="card rounded-2xl shadow-lg p-6 fade-up" style="animation-delay:.1s">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">1. Category Sort</h2>
+        <p class="text-gray-500 text-sm mb-4">Click a word, then click the unit it belongs to.</p>
+
+        <div id="sort-bank" class="flex flex-wrap gap-2 mb-6 justify-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="section-7a border-2 border-blue-200 rounded-xl p-4">
+                <span class="unit-badge badge-7a mb-2">7A</span>
+                <div id="bucket-7a" class="flex flex-wrap gap-2 mt-2 min-h-[48px]"></div>
+            </div>
+            <div class="section-7b border-2 border-purple-200 rounded-xl p-4">
+                <span class="unit-badge badge-7b mb-2">7B</span>
+                <div id="bucket-7b" class="flex flex-wrap gap-2 mt-2 min-h-[48px]"></div>
+            </div>
+            <div class="section-8a border-2 border-red-200 rounded-xl p-4">
+                <span class="unit-badge badge-8a mb-2">8A</span>
+                <div id="bucket-8a" class="flex flex-wrap gap-2 mt-2 min-h-[48px]"></div>
+            </div>
+            <div class="section-8b border-2 border-cyan-200 rounded-xl p-4">
+                <span class="unit-badge badge-8b mb-2">8B</span>
+                <div id="bucket-8b" class="flex flex-wrap gap-2 mt-2 min-h-[48px]"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Exercise 2: Fill the Gap -->
+    <section id="tab-ex2" class="card rounded-2xl shadow-lg p-6 fade-up hidden">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">2. Fill the Gap</h2>
+        <p class="text-gray-500 text-sm mb-4">Click a word from the bank, then click the gap where it belongs.</p>
+
+        <div id="gap-bank" class="flex flex-wrap gap-2 mb-6 justify-center"></div>
+        <div id="gap-sentences" class="space-y-4"></div>
+    </section>
+
+    <!-- Exercise 3: Multiple Choice -->
+    <section id="tab-ex3" class="card rounded-2xl shadow-lg p-6 fade-up hidden">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">3. Multiple Choice</h2>
+        <p class="text-gray-500 text-sm mb-4">Choose the correct word or phrase for each question.</p>
+        <div id="mc-questions" class="space-y-6"></div>
+    </section>
+
+    <!-- Exercise 4: Flashcards -->
+    <section id="tab-ex4" class="card rounded-2xl shadow-lg p-6 fade-up hidden">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">4. Flashcards</h2>
+        <p class="text-gray-500 text-sm mb-4">Click a card to reveal the definition. Try to recall it first!</p>
+        <div id="flashcards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Exercise 5: Unscramble -->
+    <section id="tab-ex5" class="card rounded-2xl shadow-lg p-6 fade-up hidden">
+        <h2 class="text-xl font-bold text-gray-800 mb-1">5. Unscramble</h2>
+        <p class="text-gray-500 text-sm mb-4">Rearrange the letters to form the correct word or phrase. The hint tells you what it means.</p>
+        <div id="scramble-list" class="space-y-4"></div>
+    </section>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const vocab = {
+    '7a': ['per cent','do the same thing','fun','exciting','at home','a pub','a supermarket','a football fan','it depends','more or less','except','definitely'],
+    '7b': ['a film director','an actor','a scene','Be quiet.','Don\'t cry.','Don\'t move.','Don\'t say anything.','I don\'t remember.','What about?','next to','nothing'],
+    '8a': ['a driving licence','a theory test','a practical test','a driving instructor','take a test','pass','fail','learn to drive','start the car','nervous','Total disaster!','I\'m free on Monday.','Yes, of course.'],
+    '8b': ['horrible','peaceful','frightened','alone','at parties','concentrate','very loudly']
+};
+
+// Flat list for convenience
+const allWords = Object.entries(vocab).flatMap(([unit, words]) => words.map(w => ({word: w, unit})));
+
+// ── EXERCISE 1: Category Sort ────────────────────────────────
+let selectedSortWord = null;
+
+function initSort() {
+    const bank = document.getElementById('sort-bank');
+    const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+    bank.innerHTML = '';
+    shuffled.forEach((item, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.textContent = item.word;
+        chip.dataset.unit = item.unit;
+        chip.dataset.idx = i;
+        chip.onclick = () => selectSortWord(chip);
+        bank.appendChild(chip);
+    });
+
+    ['7a','7b','8a','8b'].forEach(u => {
+        const bucket = document.getElementById('bucket-' + u);
+        bucket.innerHTML = '';
+        bucket.onclick = () => dropInBucket(u);
+    });
+}
+
+function selectSortWord(chip) {
+    if (chip.classList.contains('used')) return;
+    document.querySelectorAll('#sort-bank .word-chip').forEach(c => c.style.outline = '');
+    chip.style.outline = '3px solid #3b82f6';
+    selectedSortWord = chip;
+}
+
+function dropInBucket(unit) {
+    if (!selectedSortWord) return;
+    const bucket = document.getElementById('bucket-' + unit);
+    const tag = document.createElement('span');
+    tag.className = 'word-chip text-xs';
+    tag.textContent = selectedSortWord.textContent;
+    tag.dataset.unit = selectedSortWord.dataset.unit;
+    tag.dataset.placed = unit;
+    tag.onclick = () => { tag.remove(); unsortWord(selectedSortWord.dataset.idx); };
+    bucket.appendChild(tag);
+    selectedSortWord.classList.add('used');
+    selectedSortWord.style.outline = '';
+    selectedSortWord = null;
+}
+
+function unsortWord(idx) {
+    const chip = document.querySelector(`#sort-bank .word-chip[data-idx="${idx}"]`);
+    if (chip) chip.classList.remove('used');
+}
+
+function checkSort() {
+    let correct = 0, total = 0;
+    ['7a','7b','8a','8b'].forEach(u => {
+        document.querySelectorAll(`#bucket-${u} .word-chip`).forEach(tag => {
+            total++;
+            tag.classList.remove('correct','incorrect');
+            if (tag.dataset.unit === u) { tag.classList.add('correct'); correct++; }
+            else tag.classList.add('incorrect');
+        });
+    });
+    return { correct, total: allWords.length };
+}
+
+// ── EXERCISE 2: Fill the Gap ─────────────────────────────────
+const gapData = [
+    { sentence: 'About 60 ___ of the students prefer online classes.', answer: 'per cent', unit: '7a' },
+    { sentence: 'We always ___ on Fridays — we go to the cinema.', answer: 'do the same thing', unit: '7a' },
+    { sentence: 'The party was really ___ — everyone was dancing!', answer: 'fun', unit: '7a' },
+    { sentence: 'The football match was so ___! We couldn\'t stop watching.', answer: 'exciting', unit: '7a' },
+    { sentence: 'I prefer to stay ___ and watch TV on rainy days.', answer: 'at home', unit: '7a' },
+    { sentence: 'Let\'s meet at ___ near the station for a drink.', answer: 'a pub', unit: '7a' },
+    { sentence: 'The ___ shouted "Action!" and the cameras started rolling.', answer: 'a film director', unit: '7b' },
+    { sentence: 'The ___ performed brilliantly in the new movie.', answer: 'an actor', unit: '7b' },
+    { sentence: 'The best ___ in the film was the car chase.', answer: 'a scene', unit: '7b' },
+    { sentence: 'You need a ___ before you can drive on the road legally.', answer: 'a driving licence', unit: '8a' },
+    { sentence: 'She was too ___ to eat before her exam.', answer: 'nervous', unit: '8a' },
+    { sentence: 'I tried to ___, but the music was too loud.', answer: 'concentrate', unit: '8b' },
+    { sentence: 'The children were playing ___ in the garden.', answer: 'very loudly', unit: '8b' },
+    { sentence: 'The night was ___ — there was no sound at all.', answer: 'peaceful', unit: '8b' },
+    { sentence: 'She felt ___ when she heard the strange noise.', answer: 'frightened', unit: '8b' },
+];
+
+let selectedGapWord = null;
+
+function initGaps() {
+    const bank = document.getElementById('gap-bank');
+    const cont = document.getElementById('gap-sentences');
+    bank.innerHTML = '';
+    cont.innerHTML = '';
+
+    const answers = gapData.map(d => d.answer).sort(() => Math.random() - 0.5);
+    answers.forEach((w, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.textContent = w;
+        chip.dataset.gapIdx = i;
+        chip.onclick = () => selectGapWord(chip);
+        bank.appendChild(chip);
+    });
+
+    gapData.forEach((item, i) => {
+        const parts = item.sentence.split('___');
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center gap-1 p-3 bg-gray-50 rounded-lg text-sm md:text-base';
+        row.innerHTML = `<span class="font-semibold w-6 text-gray-400">${i + 1}</span>
+            <span>${parts[0]}</span><span class="drop-zone" id="gap-${i}" data-answer="${item.answer}" onclick="fillGap(${i})">&nbsp;</span><span>${parts[1] || ''}</span>`;
+        cont.appendChild(row);
+    });
+}
+
+function selectGapWord(chip) {
+    if (chip.classList.contains('used')) return;
+    document.querySelectorAll('#gap-bank .word-chip').forEach(c => c.style.outline = '');
+    chip.style.outline = '3px solid #3b82f6';
+    selectedGapWord = chip;
+}
+
+function fillGap(idx) {
+    const zone = document.getElementById('gap-' + idx);
+    if (!selectedGapWord) {
+        if (zone.classList.contains('filled')) {
+            const txt = zone.textContent.trim();
+            document.querySelectorAll('#gap-bank .word-chip').forEach(c => {
+                if (c.textContent === txt && c.classList.contains('used')) c.classList.remove('used');
+            });
+            zone.textContent = '\u00a0';
+            zone.classList.remove('filled','correct','incorrect');
+        }
+        return;
+    }
+    if (zone.classList.contains('filled')) {
+        const old = zone.textContent.trim();
+        document.querySelectorAll('#gap-bank .word-chip').forEach(c => {
+            if (c.textContent === old && c.classList.contains('used')) c.classList.remove('used');
+        });
+    }
+    zone.textContent = selectedGapWord.textContent;
+    zone.classList.add('filled');
+    zone.classList.remove('correct','incorrect');
+    selectedGapWord.classList.add('used');
+    selectedGapWord.style.outline = '';
+    selectedGapWord = null;
+}
+
+function checkGaps() {
+    let correct = 0;
+    gapData.forEach((item, i) => {
+        const zone = document.getElementById('gap-' + i);
+        zone.classList.remove('correct','incorrect');
+        if (zone.textContent.trim().toLowerCase() === item.answer.toLowerCase()) {
+            zone.classList.add('correct'); correct++;
+        } else if (zone.classList.contains('filled')) {
+            zone.classList.add('incorrect');
+        }
+    });
+    return { correct, total: gapData.length };
+}
+
+// ── EXERCISE 3: Multiple Choice ──────────────────────────────
+const mcData = [
+    { q: 'Which phrase means "approximately"?', options: ['definitely','more or less','except','per cent'], answer: 'more or less', unit: '7a' },
+    { q: 'Someone who loves watching football is called...', options: ['an actor','a football fan','a film director','a driving instructor'], answer: 'a football fan', unit: '7a' },
+    { q: 'Where do people go to buy food and groceries?', options: ['a pub','at home','a supermarket','a scene'], answer: 'a supermarket', unit: '7a' },
+    { q: '"Without any doubt" means...', options: ['it depends','except','definitely','more or less'], answer: 'definitely', unit: '7a' },
+    { q: 'What does a film director say to make everyone stop talking?', options: ['Don\'t cry.','Be quiet.','What about?','Don\'t say anything.'], answer: 'Be quiet.', unit: '7b' },
+    { q: '"I have no memory of it" — choose the matching phrase:', options: ['Don\'t move.','I don\'t remember.','nothing','next to'], answer: 'I don\'t remember.', unit: '7b' },
+    { q: 'A person who performs in films or plays is...', options: ['a film director','a driving instructor','an actor','a football fan'], answer: 'an actor', unit: '7b' },
+    { q: 'Before you can drive alone, you must get...', options: ['a theory test','a driving licence','a practical test','a driving instructor'], answer: 'a driving licence', unit: '8a' },
+    { q: 'If you don\'t pass an exam, you...', options: ['pass','fail','start the car','take a test'], answer: 'fail', unit: '8a' },
+    { q: 'Which word describes feeling worried before something important?', options: ['exciting','peaceful','nervous','horrible'], answer: 'nervous', unit: '8a' },
+    { q: '"My driving test was a complete disaster!" — another way to say this:', options: ['Yes, of course.','I\'m free on Monday.','Total disaster!','Don\'t cry.'], answer: 'Total disaster!', unit: '8a' },
+    { q: 'The opposite of "horrible" in describing a calm place is...', options: ['frightened','alone','peaceful','very loudly'], answer: 'peaceful', unit: '8b' },
+    { q: 'If someone is very scared, they are...', options: ['alone','frightened','horrible','peaceful'], answer: 'frightened', unit: '8b' },
+    { q: 'Where do extroverts usually feel most energised?', options: ['alone','at home','at parties','next to'], answer: 'at parties', unit: '8b' },
+];
+
+function initMC() {
+    const cont = document.getElementById('mc-questions');
+    cont.innerHTML = '';
+    mcData.forEach((item, i) => {
+        const unitClass = 'badge-' + item.unit;
+        const div = document.createElement('div');
+        div.className = 'p-4 bg-gray-50 rounded-xl';
+        div.innerHTML = `
+            <div class="flex items-start gap-2 mb-3">
+                <span class="font-bold text-gray-400 w-6">${i + 1}</span>
+                <span class="unit-badge ${unitClass}">${item.unit}</span>
+                <p class="font-medium text-gray-800">${item.q}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pl-8" id="mc-${i}">
+                ${item.options.map(o => `<button class="option-btn" data-val="${o}" onclick="selectMC(${i},'${o.replace(/'/g, "\\'")}')">${o}</button>`).join('')}
+            </div>`;
+        cont.appendChild(div);
+    });
+}
+
+function selectMC(idx, val) {
+    document.querySelectorAll(`#mc-${idx} .option-btn`).forEach(b => b.classList.remove('selected','correct','incorrect'));
+    const btn = [...document.querySelectorAll(`#mc-${idx} .option-btn`)].find(b => b.dataset.val === val);
+    if (btn) btn.classList.add('selected');
+}
+
+function checkMC() {
+    let correct = 0;
+    mcData.forEach((item, i) => {
+        const btns = document.querySelectorAll(`#mc-${i} .option-btn`);
+        btns.forEach(b => {
+            b.classList.remove('correct','incorrect');
+            if (b.classList.contains('selected')) {
+                if (b.dataset.val === item.answer) { b.classList.add('correct'); correct++; }
+                else b.classList.add('incorrect');
+            }
+        });
+    });
+    return { correct, total: mcData.length };
+}
+
+// ── EXERCISE 4: Flashcards ───────────────────────────────────
+const flashData = [
+    { word: 'per cent', def: '% — a part of a hundred', unit: '7a' },
+    { word: 'fun', def: 'enjoyable, a good time', unit: '7a' },
+    { word: 'exciting', def: 'causing great enthusiasm', unit: '7a' },
+    { word: 'a pub', def: 'a bar where people drink', unit: '7a' },
+    { word: 'it depends', def: 'determined by circumstances', unit: '7a' },
+    { word: 'definitely', def: 'without any doubt', unit: '7a' },
+    { word: 'a film director', def: 'person who directs a movie', unit: '7b' },
+    { word: 'an actor', def: 'person who performs in films', unit: '7b' },
+    { word: 'a scene', def: 'part of a film or play', unit: '7b' },
+    { word: 'nothing', def: 'not anything; zero', unit: '7b' },
+    { word: 'next to', def: 'beside; very close to', unit: '7b' },
+    { word: 'a driving licence', def: 'permit to drive a car', unit: '8a' },
+    { word: 'nervous', def: 'worried or anxious', unit: '8a' },
+    { word: 'pass', def: 'succeed in a test', unit: '8a' },
+    { word: 'fail', def: 'not succeed in a test', unit: '8a' },
+    { word: 'peaceful', def: 'calm and quiet', unit: '8b' },
+    { word: 'frightened', def: 'feeling afraid or scared', unit: '8b' },
+    { word: 'concentrate', def: 'focus your attention', unit: '8b' },
+    { word: 'alone', def: 'without other people', unit: '8b' },
+    { word: 'horrible', def: 'very bad or unpleasant', unit: '8b' },
+];
+
+function initFlashcards() {
+    const cont = document.getElementById('flashcards');
+    cont.innerHTML = '';
+    [...flashData].sort(() => Math.random() - 0.5).forEach(item => {
+        const unitClass = 'badge-' + item.unit;
+        const card = document.createElement('div');
+        card.className = 'flip-card';
+        card.onclick = () => card.classList.toggle('flipped');
+        card.innerHTML = `
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="unit-badge ${unitClass} mb-2">${item.unit}</span>
+                    <span class="font-bold text-lg text-gray-800">${item.word}</span>
+                    <span class="text-xs text-gray-400 mt-1">click to flip</span>
+                </div>
+                <div class="flip-back">
+                    <span class="text-sm font-medium opacity-80">${item.word}</span>
+                    <span class="text-base mt-2 font-semibold">${item.def}</span>
+                </div>
+            </div>`;
+        cont.appendChild(card);
+    });
+}
+
+// ── EXERCISE 5: Unscramble ───────────────────────────────────
+const scrambleData = [
+    { scrambled: 'ufn', answer: 'fun', hint: 'enjoyable', unit: '7a' },
+    { scrambled: 'xcgieitn', answer: 'exciting', hint: 'makes you very enthusiastic', unit: '7a' },
+    { scrambled: 'xepetc', answer: 'except', hint: 'not including', unit: '7a' },
+    { scrambled: 'tcroa', answer: 'actor', hint: 'person in a film or play', unit: '7b' },
+    { scrambled: 'cnees', answer: 'scene', hint: 'part of a movie', unit: '7b' },
+    { scrambled: 'ghnoint', answer: 'nothing', hint: 'not anything', unit: '7b' },
+    { scrambled: 'saps', answer: 'pass', hint: 'succeed in an exam', unit: '8a' },
+    { scrambled: 'alif', answer: 'fail', hint: 'not succeed', unit: '8a' },
+    { scrambled: 'ouvnres', answer: 'nervous', hint: 'worried or anxious', unit: '8a' },
+    { scrambled: 'leufacpe', answer: 'peaceful', hint: 'calm and quiet', unit: '8b' },
+    { scrambled: 'ghetfenidr', answer: 'frightened', hint: 'very scared', unit: '8b' },
+    { scrambled: 'oalne', answer: 'alone', hint: 'without other people', unit: '8b' },
+    { scrambled: 'clnoeatcenr', answer: 'concentrate', hint: 'focus your mind', unit: '8b' },
+    { scrambled: 'loherbir', answer: 'horrible', hint: 'very unpleasant', unit: '8b' },
+];
+
+function initScramble() {
+    const cont = document.getElementById('scramble-list');
+    cont.innerHTML = '';
+    scrambleData.forEach((item, i) => {
+        const unitClass = 'badge-' + item.unit;
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center gap-3 p-3 bg-gray-50 rounded-xl';
+        row.innerHTML = `
+            <span class="font-bold text-gray-400 w-6">${i + 1}</span>
+            <span class="unit-badge ${unitClass}">${item.unit}</span>
+            <span class="font-mono text-lg font-bold tracking-widest text-blue-700 uppercase">${item.scrambled}</span>
+            <span class="text-gray-400 text-sm italic flex-1">(${item.hint})</span>
+            <input type="text" class="scramble-input" id="scr-${i}" data-answer="${item.answer}" placeholder="Type your answer" autocomplete="off">`;
+        cont.appendChild(row);
+    });
+}
+
+function checkScramble() {
+    let correct = 0;
+    scrambleData.forEach((item, i) => {
+        const input = document.getElementById('scr-' + i);
+        input.classList.remove('correct','incorrect');
+        if (input.value.trim().toLowerCase() === item.answer.toLowerCase()) {
+            input.classList.add('correct'); correct++;
+        } else if (input.value.trim()) {
+            input.classList.add('incorrect');
+        }
+    });
+    return { correct, total: scrambleData.length };
+}
+
+// ── TAB SWITCHING ────────────────────────────────────────────
+function switchTab(id, btn) {
+    document.querySelectorAll('[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + id).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+// ── GLOBAL ACTIONS ───────────────────────────────────────────
+function checkAll() {
+    const sort = checkSort();
+    const gaps = checkGaps();
+    const mc = checkMC();
+    const scr = checkScramble();
+    const correct = sort.correct + gaps.correct + mc.correct + scr.correct;
+    const total = sort.total + gaps.total + mc.total + scr.total;
+    updateProgress(correct, total);
+}
+
+function showAnswers() {
+    // Sort: move all words to correct buckets
+    ['7a','7b','8a','8b'].forEach(u => {
+        const bucket = document.getElementById('bucket-' + u);
+        bucket.innerHTML = '';
+        vocab[u].forEach(w => {
+            const tag = document.createElement('span');
+            tag.className = 'word-chip text-xs correct';
+            tag.textContent = w;
+            bucket.appendChild(tag);
+        });
+    });
+    document.querySelectorAll('#sort-bank .word-chip').forEach(c => c.classList.add('used'));
+
+    // Gaps
+    gapData.forEach((item, i) => {
+        const zone = document.getElementById('gap-' + i);
+        zone.textContent = item.answer;
+        zone.classList.add('filled','correct');
+        zone.classList.remove('incorrect');
+    });
+    document.querySelectorAll('#gap-bank .word-chip').forEach(c => c.classList.add('used'));
+
+    // MC
+    mcData.forEach((item, i) => {
+        document.querySelectorAll(`#mc-${i} .option-btn`).forEach(b => {
+            b.classList.remove('selected','incorrect');
+            if (b.dataset.val === item.answer) b.classList.add('selected','correct');
+        });
+    });
+
+    // Scramble
+    scrambleData.forEach((item, i) => {
+        const input = document.getElementById('scr-' + i);
+        input.value = item.answer;
+        input.classList.add('correct');
+        input.classList.remove('incorrect');
+    });
+
+    updateProgress(allWords.length + gapData.length + mcData.length + scrambleData.length,
+                   allWords.length + gapData.length + mcData.length + scrambleData.length);
+}
+
+function resetAll() {
+    initSort(); initGaps(); initMC(); initScramble(); initFlashcards();
+    updateProgress(0, 0);
+}
+
+function updateProgress(correct, total) {
+    const ring = document.getElementById('prog-ring');
+    const pct = document.getElementById('prog-pct');
+    const txt = document.getElementById('score-text');
+    const circumference = 175.93;
+    const p = total > 0 ? correct / total : 0;
+    ring.style.strokeDashoffset = circumference * (1 - p);
+    pct.textContent = Math.round(p * 100) + '%';
+    txt.textContent = `${correct} / ${total} correct`;
+    if (p === 1) ring.style.stroke = '#10b981';
+    else if (p >= 0.5) ring.style.stroke = '#2563eb';
+    else ring.style.stroke = '#f59e0b';
+}
+
+// Timer
+const startTime = Date.now();
+setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('timer-text').textContent =
+        String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}, 1000);
+
+// ── INIT ─────────────────────────────────────────────────────
+initSort(); initGaps(); initMC(); initFlashcards(); initScramble();
+</script>
+</body>
+</html>
