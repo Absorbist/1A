@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Challenge – Unit 1A</title>
+  <style>
+    /* ─── Reset & Palette ─── */
+    :root {
+      --blue: #2563eb;
+      --navy: #0f172a;
+      --amber: #f59e0b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --paper: #f8fafc;
+      --card: #ffffff;
+      --text: #334155;
+      --muted: #94a3b8;
+      --line: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 50%, #ecfdf5 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── Top Bar ─── */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; }
+    .topbar .timer-badge {
+      background: var(--amber);
+      color: var(--navy);
+      font-weight: 700;
+      padding: .4rem 1rem;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      letter-spacing: .5px;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .topbar .timer-badge svg { width: 18px; height: 18px; }
+
+    /* ─── Container ─── */
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+    /* ─── Phase containers ─── */
+    .phase { display: none; animation: fadeUp .6s ease; }
+    .phase.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to   { opacity: 0; transform: scale(.97); }
+    }
+    .phase.fading { animation: fadeOut 1.2s ease forwards; }
+
+    /* ─── Study Phase ─── */
+    .study-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .study-header h2 {
+      font-size: 2rem;
+      color: var(--navy);
+      margin-bottom: .4rem;
+    }
+    .study-header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Progress ring */
+    .progress-ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .progress-ring-wrap svg { transform: rotate(-90deg); }
+    .progress-ring__bg { fill: none; stroke: var(--line); stroke-width: 6; }
+    .progress-ring__fg {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset .4s ease;
+    }
+    .progress-ring__text {
+      font-size: 22px;
+      font-weight: 700;
+      fill: var(--navy);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Vocab table */
+    .vocab-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .vocab-table thead th {
+      background: var(--navy);
+      color: #fff;
+      padding: .85rem 1rem;
+      text-align: left;
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+    .vocab-table tbody tr { transition: background .2s; }
+    .vocab-table tbody tr:hover { background: #f1f5f9; }
+    .vocab-table tbody td {
+      padding: .75rem 1rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: .95rem;
+    }
+    .vocab-table tbody tr:last-child td { border-bottom: none; }
+    .vocab-word { font-weight: 700; color: var(--navy); }
+    .vocab-ipa  { color: var(--blue); font-style: italic; font-size: .9rem; }
+    .vocab-ru   { color: var(--muted); }
+    .vocab-num  { color: var(--muted); font-weight: 600; text-align: center; width: 40px; }
+
+    /* Skip button */
+    .skip-btn {
+      display: block;
+      margin: 2rem auto 0;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: .75rem 2.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .skip-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+    /* ─── Challenge Phase ─── */
+    .challenge-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .challenge-header h2 { font-size: 2rem; color: var(--navy); }
+    .challenge-header p { color: var(--muted); font-size: 1rem; }
+
+    /* Score bar */
+    .score-bar {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .score-item {
+      background: var(--card);
+      padding: .6rem 1.5rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+    .score-item span { color: var(--blue); }
+
+    /* Exercise card */
+    .exercise-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      animation: fadeUp .5s ease;
+    }
+    .exercise-card h3 {
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: .3rem;
+    }
+    .exercise-card .ex-instruction {
+      color: var(--muted);
+      font-size: .92rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Matching exercise */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .match-col-label {
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: .5rem;
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .match-item {
+      padding: .7rem 1rem;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: .2s;
+      font-size: .95rem;
+      user-select: none;
+    }
+    .match-item:hover { border-color: var(--blue); background: #eff6ff; }
+    .match-item.selected { border-color: var(--blue); background: #dbeafe; }
+    .match-item.correct { border-color: var(--green); background: #dcfce7; }
+    .match-item.wrong { border-color: var(--red); background: #fee2e2; }
+    .match-item.matched { opacity: .5; pointer-events: none; }
+
+    /* Fill blanks */
+    .fill-sentence {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: .8rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .fill-sentence:last-child { border-bottom: none; }
+    .fill-sentence input {
+      border: none;
+      border-bottom: 2px solid var(--blue);
+      outline: none;
+      font-size: 1rem;
+      padding: .2rem .5rem;
+      width: 160px;
+      background: transparent;
+      color: var(--navy);
+      font-weight: 600;
+      transition: border-color .2s;
+    }
+    .fill-sentence input:focus { border-color: var(--amber); }
+    .fill-sentence input.correct { border-color: var(--green); color: var(--green); }
+    .fill-sentence input.wrong   { border-color: var(--red);   color: var(--red); }
+
+    /* Multiple choice */
+    .mc-question { margin-bottom: 1.5rem; }
+    .mc-question p { font-weight: 600; margin-bottom: .5rem; color: var(--navy); }
+    .mc-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .mc-opt {
+      padding: .55rem 1.2rem;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .2s;
+      font-size: .92rem;
+    }
+    .mc-opt:hover { border-color: var(--blue); background: #eff6ff; }
+    .mc-opt.selected { border-color: var(--blue); background: #dbeafe; font-weight: 600; }
+    .mc-opt.correct  { border-color: var(--green); background: #dcfce7; }
+    .mc-opt.wrong    { border-color: var(--red);   background: #fee2e2; }
+
+    /* Translation exercise */
+    .trans-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: .8rem;
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .trans-item:last-child { border-bottom: none; }
+    .trans-prompt {
+      font-weight: 600;
+      color: var(--navy);
+      min-width: 200px;
+    }
+    .trans-item input {
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid var(--blue);
+      outline: none;
+      font-size: 1rem;
+      padding: .2rem .5rem;
+      background: transparent;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .trans-item input:focus { border-color: var(--amber); }
+    .trans-item input.correct { border-color: var(--green); color: var(--green); }
+    .trans-item input.wrong   { border-color: var(--red);   color: var(--red); }
+
+    /* Check button */
+    .check-btn {
+      display: inline-block;
+      margin-top: 1.2rem;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: .65rem 2rem;
+      font-size: .95rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .check-btn:hover { background: #1d4ed8; }
+    .check-btn:disabled { background: var(--muted); cursor: default; }
+
+    /* Results card */
+    .results-card {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .results-card h2 { font-size: 2rem; color: var(--navy); margin-bottom: .5rem; }
+    .results-emoji { font-size: 4rem; margin-bottom: 1rem; }
+    .results-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: .5rem;
+    }
+    .results-label { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+    .results-bar-bg {
+      width: 80%;
+      max-width: 400px;
+      height: 14px;
+      background: var(--line);
+      border-radius: 99px;
+      margin: 0 auto 2rem;
+      overflow: hidden;
+    }
+    .results-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 1.5s ease;
+    }
+    .restart-btn {
+      background: var(--amber);
+      color: var(--navy);
+      border: none;
+      padding: .75rem 2.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .restart-btn:hover { background: #d97706; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .match-grid { grid-template-columns: 1fr; }
+      .trans-item { flex-direction: column; align-items: flex-start; }
+      .trans-prompt { min-width: unset; }
+      .score-bar { gap: 1rem; flex-wrap: wrap; }
+      .vocab-table { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Top Bar ── -->
+<div class="topbar">
+  <h1>Vocabulary Challenge</h1>
+  <div class="timer-badge" id="timerBadge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span id="timerText">06:00</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══════ STUDY PHASE ═══════ -->
+  <div class="phase active" id="studyPhase">
+    <div class="study-header">
+      <h2>Study the Vocabulary</h2>
+      <p>You have <strong>6 minutes</strong> to learn these words. Then the challenge begins!</p>
+    </div>
+
+    <!-- Progress ring -->
+    <div class="progress-ring-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle class="progress-ring__bg" cx="55" cy="55" r="48"/>
+        <circle class="progress-ring__fg" id="ringFg" cx="55" cy="55" r="48"
+                stroke-dasharray="301.59" stroke-dashoffset="0"/>
+        <text class="progress-ring__text" x="55" y="55" transform="rotate(90 55 55)" id="ringTime">6:00</text>
+      </svg>
+    </div>
+
+    <table class="vocab-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Word / Phrase</th>
+          <th>Transcription</th>
+          <th>Definition</th>
+          <th>Russian</th>
+        </tr>
+      </thead>
+      <tbody id="vocabBody"></tbody>
+    </table>
+
+    <button class="skip-btn" onclick="skipToChallenge()">I'm ready — Start the Challenge!</button>
+  </div>
+
+  <!-- ═══════ CHALLENGE PHASE ═══════ -->
+  <div class="phase" id="challengePhase">
+    <div class="challenge-header">
+      <h2>Challenge Time!</h2>
+      <p>Complete all exercises to test your vocabulary knowledge.</p>
+    </div>
+    <div class="score-bar">
+      <div class="score-item">Score: <span id="scoreVal">0</span> / <span id="scoreMax">0</span></div>
+      <div class="score-item">Exercise: <span id="exNum">1</span> / 4</div>
+    </div>
+
+    <!-- Exercises injected here -->
+    <div id="exerciseArea"></div>
+  </div>
+
+  <!-- ═══════ RESULTS PHASE ═══════ -->
+  <div class="phase" id="resultsPhase">
+    <div class="exercise-card results-card">
+      <div class="results-emoji" id="resultsEmoji"></div>
+      <h2>Challenge Complete!</h2>
+      <div class="results-score" id="finalScore"></div>
+      <div class="results-label" id="finalLabel"></div>
+      <div class="results-bar-bg"><div class="results-bar-fill" id="resultsFill"></div></div>
+      <button class="restart-btn" onclick="location.reload()">Try Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   VOCABULARY DATA
+   ═══════════════════════════════════════════ */
+const VOCAB = [
+  { word: "quiz",              ipa: "/kwɪz/",               def: "a game or competition in which people answer questions",              ru: "викторина" },
+  { word: "population",        ipa: "/ˌpɒpjʊˈleɪʃən/",     def: "all the people living in a particular country or area",               ru: "население" },
+  { word: "east",              ipa: "/iːst/",               def: "the direction from which the sun rises",                              ru: "восток" },
+  { word: "politician",        ipa: "/ˌpɒlɪˈtɪʃən/",       def: "a person who is involved in politics, especially as a job",           ru: "политик" },
+  { word: "contestant",        ipa: "/kənˈtestənt/",        def: "a person who takes part in a contest or competition",                 ru: "участник (конкурса)" },
+  { word: "whale",             ipa: "/weɪl/",               def: "a very large sea mammal that breathes air",                           ru: "кит" },
+  { word: "loud",              ipa: "/laʊd/",               def: "producing a lot of noise; easily heard",                              ru: "громкий" },
+  { word: "climb",             ipa: "/klaɪm/",              def: "to go up towards the top of something",                               ru: "взбираться, лезть" },
+  { word: "important",         ipa: "/ɪmˈpɔːtənt/",        def: "having great significance or value",                                  ru: "важный" },
+  { word: "compare",           ipa: "/kəmˈpeə/",           def: "to examine how things are similar or different",                       ru: "сравнивать" },
+  { word: "comparative",       ipa: "/kəmˈpærətɪv/",       def: "the form of an adjective used to compare two things (e.g. bigger)",   ru: "сравнительный" },
+  { word: "put",               ipa: "/pʊt/",               def: "to move something to a particular place or position",                  ru: "класть, ставить" },
+  { word: "syllable",          ipa: "/ˈsɪləbl/",           def: "a unit of pronunciation having one vowel sound",                       ru: "слог" },
+  { word: "happen",            ipa: "/ˈhæpən/",            def: "to take place; to occur",                                              ru: "случаться, происходить" },
+  { word: "similar",           ipa: "/ˈsɪmɪlə/",          def: "resembling something but not exactly the same",                        ru: "похожий, подобный" },
+  { word: "carefully",         ipa: "/ˈkeəfəli/",          def: "with great attention and thought",                                     ru: "внимательно, осторожно" },
+  { word: "a bad loser",       ipa: "/ə bæd ˈluːzə/",     def: "someone who behaves badly or gets angry when they lose",               ru: "плохой проигравший" },
+  { word: "current",           ipa: "/ˈkʌrənt/",           def: "happening or existing now; of the present time",                       ru: "текущий, нынешний" },
+  { word: "affair",            ipa: "/əˈfeə/",             def: "an event, activity, or situation",                                     ru: "дело, событие" },
+  { word: "current affairs",   ipa: "/ˌkʌrənt əˈfeəz/",   def: "events of political or social importance happening now",               ru: "текущие события" },
+  { word: "quizmaster",        ipa: "/ˈkwɪzmɑːstə/",      def: "a person who asks questions and keeps score in a quiz",                ru: "ведущий викторины" },
+  { word: "memorize",          ipa: "/ˈmeməraɪz/",         def: "to learn something so that you can remember it perfectly",             ru: "запоминать, заучивать" },
+  { word: "general knowledge", ipa: "/ˌdʒenərəl ˈnɒlɪdʒ/",def: "knowledge of a wide range of facts on many subjects",                 ru: "общие знания, эрудиция" },
+  { word: "permit",            ipa: "/pəˈmɪt/",            def: "(verb) to allow someone to do something; to give permission",          ru: "разрешать, позволять" },
+  { word: "find out",          ipa: "/faɪnd aʊt/",         def: "to discover or learn a piece of information for the first time",       ru: "узнавать, выяснять" }
+];
+
+/* ─── Build study table ─── */
+const vocabBody = document.getElementById("vocabBody");
+VOCAB.forEach((v, i) => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td class="vocab-num">${i + 1}</td>
+    <td class="vocab-word">${v.word}</td>
+    <td class="vocab-ipa">${v.ipa}</td>
+    <td>${v.def}</td>
+    <td class="vocab-ru">${v.ru}</td>`;
+  vocabBody.appendChild(tr);
+});
+
+/* ═══════════════════════════════════════════
+   TIMER
+   ═══════════════════════════════════════════ */
+const TOTAL_SECONDS = 6 * 60;
+let remaining = TOTAL_SECONDS;
+const circumference = 2 * Math.PI * 48;          // ring radius = 48
+const ringFg   = document.getElementById("ringFg");
+const ringTime = document.getElementById("ringTime");
+const timerText = document.getElementById("timerText");
+const timerBadge = document.getElementById("timerBadge");
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, "0")}`;
+}
+function updateRing() {
+  const pct = remaining / TOTAL_SECONDS;
+  ringFg.style.strokeDashoffset = circumference * (1 - pct);
+  ringTime.textContent = fmtTime(remaining);
+  timerText.textContent = fmtTime(remaining).padStart(5, "0");
+}
+updateRing();
+
+const timer = setInterval(() => {
+  remaining--;
+  if (remaining <= 0) { clearInterval(timer); startChallenge(); return; }
+  if (remaining <= 60) {
+    ringFg.style.stroke = "var(--red)";
+    timerBadge.style.background = "#fee2e2";
+    timerBadge.style.color = "var(--red)";
+  }
+  updateRing();
+}, 1000);
+
+function skipToChallenge() { clearInterval(timer); startChallenge(); }
+
+/* ═══════════════════════════════════════════
+   START CHALLENGE
+   ═══════════════════════════════════════════ */
+let score = 0;
+let maxScore = 0;
+let currentEx = 0;
+
+function showPhase(id) {
+  document.querySelectorAll(".phase").forEach(p => p.classList.remove("active", "fading"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startChallenge() {
+  const study = document.getElementById("studyPhase");
+  study.classList.add("fading");
+  timerBadge.style.display = "none";
+  setTimeout(() => {
+    showPhase("challengePhase");
+    renderExercise(0);
+  }, 1200);
+}
+
+/* ═══════════════════════════════════════════
+   EXERCISE DEFINITIONS
+   ═══════════════════════════════════════════ */
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* Pick n unique random items */
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+
+/* ── Exercise 1: Match word → definition ── */
+function buildMatch() {
+  const items = pick(VOCAB, 6);
+  const defs  = shuffle(items);
+  const pts   = items.length;
+  maxScore += pts;
+  updateScoreUI();
+
+  let leftSel = null, rightSel = null;
+  let matched = 0;
+  const pairs = {};
+  items.forEach(v => pairs[v.word] = v.def);
+
+  let html = `<div class="exercise-card" id="ex-match">
+    <h3>Exercise 1 — Match the Words</h3>
+    <p class="ex-instruction">Click a word on the left, then click its definition on the right.</p>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Words</div>
+        ${items.map(v => `<div class="match-item match-left" data-word="${v.word}">${v.word}</div>`).join("")}
+      </div>
+      <div>
+        <div class="match-col-label">Definitions</div>
+        ${defs.map(v => `<div class="match-item match-right" data-def="${v.def}">${v.def}</div>`).join("")}
+      </div>
+    </div></div>`;
+
+  document.getElementById("exerciseArea").innerHTML = html;
+
+  document.querySelectorAll(".match-left").forEach(el => el.addEventListener("click", function() {
+    if (this.classList.contains("matched")) return;
+    document.querySelectorAll(".match-left").forEach(e => e.classList.remove("selected"));
+    this.classList.add("selected");
+    leftSel = this;
+    tryMatch();
+  }));
+  document.querySelectorAll(".match-right").forEach(el => el.addEventListener("click", function() {
+    if (this.classList.contains("matched")) return;
+    document.querySelectorAll(".match-right").forEach(e => e.classList.remove("selected"));
+    this.classList.add("selected");
+    rightSel = this;
+    tryMatch();
+  }));
+
+  function tryMatch() {
+    if (!leftSel || !rightSel) return;
+    const w = leftSel.dataset.word;
+    const d = rightSel.dataset.def;
+    if (pairs[w] === d) {
+      leftSel.classList.add("correct", "matched");
+      rightSel.classList.add("correct", "matched");
+      score++;
+      matched++;
+      updateScoreUI();
+      if (matched === items.length) setTimeout(() => nextExercise(), 800);
+    } else {
+      leftSel.classList.add("wrong");
+      rightSel.classList.add("wrong");
+      setTimeout(() => {
+        leftSel.classList.remove("wrong", "selected");
+        rightSel.classList.remove("wrong", "selected");
+        leftSel = null; rightSel = null;
+      }, 600);
+      return;
+    }
+    leftSel = null; rightSel = null;
+  }
+}
+
+/* ── Exercise 2: Fill in the blanks ── */
+function buildFill() {
+  const sentences = [
+    { answer: "quiz",              text: 'There is a _____ show on TV tonight where people answer questions.' },
+    { answer: "population",        text: 'The _____ of this city is over two million people.' },
+    { answer: "politician",        text: 'A _____ is someone who works in politics.' },
+    { answer: "whale",             text: 'A blue _____ is the largest animal on the planet.' },
+    { answer: "climb",             text: 'We decided to _____ the mountain early in the morning.' },
+    { answer: "carefully",         text: 'Please read the instructions _____ before you start.' },
+    { answer: "memorize",          text: 'You need to _____ these words before the test.' },
+    { answer: "current affairs",   text: 'My teacher likes to discuss _____ in class.' },
+    { answer: "find out",          text: "Let's _____ who won the competition." },
+    { answer: "permit",            text: 'The school does not _____ students to use phones in class.' }
+  ];
+  const chosen = pick(sentences, 7);
+  const pts = chosen.length;
+  maxScore += pts;
+  updateScoreUI();
+
+  let html = `<div class="exercise-card" id="ex-fill">
+    <h3>Exercise 2 — Fill in the Blanks</h3>
+    <p class="ex-instruction">Type the correct word or phrase in each gap.</p>`;
+
+  chosen.forEach((s, i) => {
+    const parts = s.text.split("_____");
+    html += `<div class="fill-sentence">${i+1}. ${parts[0]}<input type="text" data-answer="${s.answer}" placeholder="..." autocomplete="off" />${parts[1]}</div>`;
+  });
+
+  html += `<button class="check-btn" onclick="checkFill()">Check Answers</button></div>`;
+  document.getElementById("exerciseArea").innerHTML = html;
+}
+
+function checkFill() {
+  let allCorrect = true;
+  document.querySelectorAll("#ex-fill input").forEach(inp => {
+    const ans = inp.dataset.answer.toLowerCase().trim();
+    const val = inp.value.toLowerCase().trim();
+    if (val === ans) {
+      inp.classList.add("correct");
+      score++;
+    } else {
+      inp.classList.add("wrong");
+      inp.value = inp.dataset.answer;
+      allCorrect = false;
+    }
+    inp.disabled = true;
+  });
+  updateScoreUI();
+  document.querySelector("#ex-fill .check-btn").disabled = true;
+  setTimeout(() => nextExercise(), 1800);
+}
+
+/* ── Exercise 3: Multiple Choice (word → transcription) ── */
+function buildMC() {
+  const items = pick(VOCAB, 6);
+  const pts = items.length;
+  maxScore += pts;
+  updateScoreUI();
+
+  let html = `<div class="exercise-card" id="ex-mc">
+    <h3>Exercise 3 — Choose the Correct Word</h3>
+    <p class="ex-instruction">Select the word that matches the given definition.</p>`;
+
+  items.forEach((v, i) => {
+    const distractors = shuffle(VOCAB.filter(x => x.word !== v.word)).slice(0, 3);
+    const options = shuffle([v, ...distractors]);
+    html += `<div class="mc-question" data-correct="${v.word}">
+      <p>${i+1}. "${v.def}"</p>
+      <div class="mc-options">
+        ${options.map(o => `<div class="mc-opt" data-val="${o.word}">${o.word} <span style="color:var(--muted);font-size:.85rem">${o.ipa}</span></div>`).join("")}
+      </div></div>`;
+  });
+
+  html += `<button class="check-btn" onclick="checkMC()">Check Answers</button></div>`;
+  document.getElementById("exerciseArea").innerHTML = html;
+
+  document.querySelectorAll(".mc-opt").forEach(opt => opt.addEventListener("click", function() {
+    const parent = this.closest(".mc-question");
+    parent.querySelectorAll(".mc-opt").forEach(o => o.classList.remove("selected"));
+    this.classList.add("selected");
+  }));
+}
+
+function checkMC() {
+  document.querySelectorAll("#ex-mc .mc-question").forEach(q => {
+    const correct = q.dataset.correct;
+    const sel = q.querySelector(".mc-opt.selected");
+    q.querySelectorAll(".mc-opt").forEach(o => {
+      o.style.pointerEvents = "none";
+      if (o.dataset.val === correct) o.classList.add("correct");
+    });
+    if (sel && sel.dataset.val === correct) {
+      score++;
+    } else if (sel) {
+      sel.classList.add("wrong");
+    }
+  });
+  updateScoreUI();
+  document.querySelector("#ex-mc .check-btn").disabled = true;
+  setTimeout(() => nextExercise(), 1800);
+}
+
+/* ── Exercise 4: Russian → English translation ── */
+function buildTrans() {
+  const items = pick(VOCAB, 7);
+  const pts = items.length;
+  maxScore += pts;
+  updateScoreUI();
+
+  let html = `<div class="exercise-card" id="ex-trans">
+    <h3>Exercise 4 — Translate from Russian</h3>
+    <p class="ex-instruction">Type the English word or phrase for each Russian prompt.</p>`;
+
+  items.forEach((v, i) => {
+    html += `<div class="trans-item">
+      <span class="trans-prompt">${i+1}. ${v.ru}</span>
+      <input type="text" data-answer="${v.word}" placeholder="English..." autocomplete="off" />
+    </div>`;
+  });
+
+  html += `<button class="check-btn" onclick="checkTrans()">Check Answers</button></div>`;
+  document.getElementById("exerciseArea").innerHTML = html;
+}
+
+function checkTrans() {
+  document.querySelectorAll("#ex-trans input").forEach(inp => {
+    const ans = inp.dataset.answer.toLowerCase().trim();
+    const val = inp.value.toLowerCase().trim();
+    if (val === ans) {
+      inp.classList.add("correct");
+      score++;
+    } else {
+      inp.classList.add("wrong");
+      inp.value = inp.dataset.answer;
+    }
+    inp.disabled = true;
+  });
+  updateScoreUI();
+  document.querySelector("#ex-trans .check-btn").disabled = true;
+  setTimeout(() => nextExercise(), 1800);
+}
+
+/* ─── Exercise navigation ─── */
+const builders = [buildMatch, buildFill, buildMC, buildTrans];
+
+function renderExercise(idx) {
+  currentEx = idx;
+  document.getElementById("exNum").textContent = idx + 1;
+  builders[idx]();
+}
+
+function nextExercise() {
+  currentEx++;
+  if (currentEx >= builders.length) { showResults(); return; }
+  document.getElementById("exNum").textContent = currentEx + 1;
+  builders[currentEx]();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateScoreUI() {
+  document.getElementById("scoreVal").textContent = score;
+  document.getElementById("scoreMax").textContent = maxScore;
+}
+
+/* ─── Results ─── */
+function showResults() {
+  showPhase("resultsPhase");
+  const pct = Math.round((score / maxScore) * 100);
+  document.getElementById("finalScore").textContent = `${score} / ${maxScore} (${pct}%)`;
+  document.getElementById("finalLabel").textContent =
+    pct >= 90 ? "Outstanding! You really know these words!" :
+    pct >= 70 ? "Great job! Keep practising to master them all." :
+    pct >= 50 ? "Good effort! Review the words you missed." :
+                "Keep studying — you'll get there!";
+  document.getElementById("resultsEmoji").textContent =
+    pct >= 90 ? "🏆" : pct >= 70 ? "🎉" : pct >= 50 ? "💪" : "📖";
+  setTimeout(() => {
+    document.getElementById("resultsFill").style.width = pct + "%";
+  }, 300);
+}
+</script>
+</body>
+</html>
