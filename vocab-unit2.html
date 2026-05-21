@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary — Unit 2: City &amp; Travel</title>
+    <style>
+        /* ===== Variables ===== */
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --secondary: #0f172a;
+            --accent: #f59e0b;
+            --accent-light: #fef3c7;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+        }
+
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ===== Navigation ===== */
+        nav {
+            background: linear-gradient(135deg, var(--secondary), #1e293b);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        nav h1 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        .nav-links button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.25);
+            color: white;
+            padding: 0.5rem 1.1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-links button:hover,
+        .nav-links button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-bar-container {
+            background: var(--border);
+            height: 6px;
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* ===== Container ===== */
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ===== Section Transitions ===== */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== Section Headings ===== */
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .section-header h2 {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+        .section-header p {
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        /* ===== Vocabulary Cards Grid ===== */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .vocab-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vocab-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .vocab-card:hover::before { transform: scaleX(1); }
+
+        .vocab-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+            border-color: var(--primary);
+        }
+
+        .vocab-card.learned {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .vocab-card .word {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .vocab-card .transcription {
+            color: var(--muted);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .vocab-card .short-def {
+            color: var(--text);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .vocab-card .card-icon {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 1.1rem;
+            opacity: 0.5;
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-header .modal-word { font-size: 2rem; font-weight: 700; }
+        .modal-header .modal-transcription { opacity: 0.85; font-size: 1.1rem; margin-top: 0.3rem; }
+
+        .modal-body { padding: 1.5rem 2rem 2rem; }
+
+        .modal-russian {
+            display: inline-block;
+            background: var(--accent-light);
+            color: #92400e;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-def-label {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.3rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .modal-def {
+            font-size: 1.05rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+        }
+
+        .modal-examples {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-examples .ex-item {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .modal-examples .ex-item:last-child { border-bottom: none; }
+        .modal-examples .ex-item em { color: var(--primary); font-style: normal; font-weight: 600; }
+
+        .btn-speak {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-speak:hover { background: #1d4ed8; transform: scale(1.03); }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.6rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover { background: rgba(255,255,255,0.35); }
+
+        /* ===== Exercise Shared Styles ===== */
+        .exercise-container {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .exercise-container h3 {
+            color: var(--secondary);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .exercise-container .instructions {
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.65rem 1.3rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: #d97706; }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #1e293b; }
+
+        .score-display {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        /* ===== Exercise 1: Matching ===== */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .match-column h4 {
+            color: var(--muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.8rem;
+        }
+
+        .match-item {
+            padding: 0.8rem 1rem;
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .match-item:hover { border-color: var(--primary); background: var(--primary-light); }
+        .match-item.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+        .match-item.correct { border-color: var(--success); background: var(--success-light); }
+        .match-item.wrong { border-color: var(--danger); background: var(--danger-light); }
+
+        /* ===== Exercise 2: Fill in the gaps ===== */
+        .fill-sentence {
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .fill-sentence input {
+            border: none;
+            border-bottom: 2px dashed var(--primary);
+            background: transparent;
+            padding: 2px 6px;
+            font-size: 1rem;
+            width: 140px;
+            font-family: inherit;
+            color: var(--primary);
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .fill-sentence input:focus { border-bottom-style: solid; }
+        .fill-sentence input.correct { border-color: var(--success); color: var(--success); }
+        .fill-sentence input.wrong { border-color: var(--danger); color: var(--danger); }
+
+        /* ===== Exercise 3: Multiple Choice ===== */
+        .mc-question {
+            margin-bottom: 1.8rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mc-question:last-of-type { border-bottom: none; }
+        .mc-question .q-text { font-weight: 600; margin-bottom: 0.8rem; font-size: 1.05rem; }
+
+        .mc-options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+        .mc-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.7rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .mc-option:hover { border-color: var(--primary); background: var(--primary-light); }
+        .mc-option.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+        .mc-option.correct { border-color: var(--success); background: var(--success-light); }
+        .mc-option.wrong { border-color: var(--danger); background: var(--danger-light); }
+
+        .mc-option input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; }
+
+        /* ===== Exercise 4: Word Scramble ===== */
+        .scramble-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 52px;
+            padding: 1rem;
+            background: #f8fafc;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .scramble-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .scramble-tile {
+            padding: 0.55rem 1rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .scramble-tile:hover { border-color: var(--primary); transform: scale(1.05); }
+        .scramble-tile.placed { opacity: 0.3; pointer-events: none; }
+        .scramble-tile.in-answer { background: var(--primary-light); border-color: var(--primary); }
+
+        /* ===== Exercise 5: Crossword-style - Word Builder ===== */
+        .word-builder-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            padding: 0.8rem 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .word-builder-row .wb-clue {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .word-builder-row .wb-input {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            font-size: 1rem;
+            width: 180px;
+            font-family: inherit;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: lowercase;
+            transition: border-color 0.3s;
+        }
+
+        .word-builder-row .wb-input:focus { outline: none; border-color: var(--primary); }
+        .word-builder-row .wb-input.correct { border-color: var(--success); background: var(--success-light); }
+        .word-builder-row .wb-input.wrong { border-color: var(--danger); background: var(--danger-light); }
+
+        .word-builder-row .wb-number {
+            background: var(--secondary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ===== Flashcard Mode ===== */
+        .flashcard-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 480px;
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+        }
+
+        .flashcard-front .fc-word { font-size: 2.2rem; font-weight: 700; }
+        .flashcard-front .fc-trans { opacity: 0.8; margin-top: 0.5rem; font-size: 1.1rem; }
+        .flashcard-front .fc-hint { opacity: 0.5; margin-top: auto; font-size: 0.85rem; }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: var(--secondary);
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-back .fc-russian { font-size: 2rem; font-weight: 700; }
+        .flashcard-back .fc-def { margin-top: 0.8rem; font-size: 1rem; opacity: 0.85; }
+
+        .fc-nav { display: flex; gap: 1rem; }
+
+        .fc-counter {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== Stats ===== */
+        .stats-bar {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.2rem 1.8rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            min-width: 140px;
+        }
+
+        .stat-card .stat-num { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-card .stat-label { font-size: 0.85rem; color: var(--muted); }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 700px) {
+            nav { flex-direction: column; gap: 0.8rem; }
+            .nav-links { justify-content: center; }
+            .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .match-grid { grid-template-columns: 1fr; }
+            .flashcard { height: 260px; }
+            .section-header h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+    <h1>Unit 2 — Vocabulary</h1>
+    <div class="nav-links">
+        <button class="active" onclick="showSection('vocab')">Words</button>
+        <button onclick="showSection('flashcards')">Flashcards</button>
+        <button onclick="showSection('exercises')">Exercises</button>
+    </div>
+</nav>
+<div class="progress-bar-container"><div class="progress-bar-fill" id="progressBar"></div></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="document.getElementById('modal').classList.remove('open')">&times;</button>
+        <div class="modal-header">
+            <div class="modal-word" id="modalWord"></div>
+            <div class="modal-transcription" id="modalTrans"></div>
+        </div>
+        <div class="modal-body">
+            <span class="modal-russian" id="modalRussian"></span>
+            <div class="modal-def-label">Definition</div>
+            <div class="modal-def" id="modalDef"></div>
+            <div class="modal-def-label">Examples</div>
+            <div class="modal-examples" id="modalExamples"></div>
+            <button class="btn-speak" onclick="speakWord()">&#128266; Listen to pronunciation</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ===== SECTION: VOCABULARY ===== -->
+    <div class="section active" id="section-vocab">
+        <div class="section-header">
+            <h2>Explore the Words</h2>
+            <p>Click on any card to see the full definition, examples and hear the pronunciation.</p>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-card"><div class="stat-num" id="totalWords">29</div><div class="stat-label">Total Words</div></div>
+            <div class="stat-card"><div class="stat-num" id="learnedWords">0</div><div class="stat-label">Explored</div></div>
+        </div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+    </div>
+
+    <!-- ===== SECTION: FLASHCARDS ===== -->
+    <div class="section" id="section-flashcards">
+        <div class="section-header">
+            <h2>Flashcard Practice</h2>
+            <p>Click the card to flip it and see the Russian translation. Use the arrows to navigate.</p>
+        </div>
+        <div class="flashcard-wrapper">
+            <div class="fc-counter" id="fcCounter">1 / 29</div>
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="fc-word" id="fcWord"></div>
+                        <div class="fc-trans" id="fcTrans"></div>
+                        <div class="fc-hint">Click to flip</div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="fc-russian" id="fcRussian"></div>
+                        <div class="fc-def" id="fcDef"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="fc-nav">
+                <button class="btn btn-secondary" onclick="prevCard()">&#8592; Previous</button>
+                <button class="btn btn-primary" onclick="speakCurrentCard()">&#128266; Listen</button>
+                <button class="btn btn-secondary" onclick="nextCard()">Next &#8594;</button>
+            </div>
+            <div style="margin-top:1rem">
+                <button class="btn btn-accent" onclick="shuffleFlashcards()">Shuffle cards</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECTION: EXERCISES ===== -->
+    <div class="section" id="section-exercises">
+        <div class="section-header">
+            <h2>Practice Exercises</h2>
+            <p>Test yourself with different types of activities!</p>
+        </div>
+
+        <!-- Exercise 1: Matching -->
+        <div class="exercise-container" id="matchExercise">
+            <h3>1. Match the Words with Definitions</h3>
+            <p class="instructions">Click a word on the left, then click its matching definition on the right.</p>
+            <div class="match-grid" id="matchGrid"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="checkMatch()">Check Answers</button>
+                <button class="btn btn-accent" onclick="resetMatch()">Try Again</button>
+            </div>
+            <div id="matchScore" style="margin-top:0.8rem;"></div>
+        </div>
+
+        <!-- Exercise 2: Fill in the Blanks -->
+        <div class="exercise-container" id="fillExercise">
+            <h3>2. Fill in the Blanks</h3>
+            <p class="instructions">Type the correct word to complete each sentence. Pay attention to the context!</p>
+            <div id="fillSentences"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="checkFill()">Check Answers</button>
+                <button class="btn btn-accent" onclick="resetFill()">Try Again</button>
+            </div>
+            <div id="fillScore" style="margin-top:0.8rem;"></div>
+        </div>
+
+        <!-- Exercise 3: Multiple Choice -->
+        <div class="exercise-container" id="mcExercise">
+            <h3>3. Multiple Choice</h3>
+            <p class="instructions">Choose the best answer for each question.</p>
+            <div id="mcQuestions"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="checkMC()">Check Answers</button>
+                <button class="btn btn-accent" onclick="resetMC()">Try Again</button>
+            </div>
+            <div id="mcScore" style="margin-top:0.8rem;"></div>
+        </div>
+
+        <!-- Exercise 4: Unscramble Sentences -->
+        <div class="exercise-container" id="scrambleExercise">
+            <h3>4. Unscramble the Sentences</h3>
+            <p class="instructions">Click the words in the correct order to build each sentence.</p>
+            <div id="scrambleItems"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="checkScramble()">Check Answers</button>
+                <button class="btn btn-accent" onclick="resetScramble()">Try Again</button>
+            </div>
+            <div id="scrambleScore" style="margin-top:0.8rem;"></div>
+        </div>
+
+        <!-- Exercise 5: Definitions Quiz (Type the Word) -->
+        <div class="exercise-container" id="wbExercise">
+            <h3>5. Guess the Word</h3>
+            <p class="instructions">Read the clue and type the vocabulary word that matches.</p>
+            <div id="wbRows"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="checkWB()">Check Answers</button>
+                <button class="btn btn-accent" onclick="resetWB()">Try Again</button>
+            </div>
+            <div id="wbScore" style="margin-top:0.8rem;"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// ===== VOCABULARY DATA =====
+const vocabData = [
+    {
+        word: "bridge",
+        transcription: "/brɪdʒ/",
+        definition: "A structure built over a river, road, or railway to allow people or vehicles to cross from one side to the other.",
+        examples: [
+            "We walked across the old stone <em>bridge</em> to reach the castle.",
+            "Tower <em>Bridge</em> is one of London's most famous landmarks.",
+            "They are building a new <em>bridge</em> over the river."
+        ],
+        russian: "мост"
+    },
+    {
+        word: "connect",
+        transcription: "/kəˈnekt/",
+        definition: "To join or link two or more things together; to establish a relationship or communication between.",
+        examples: [
+            "This road <em>connects</em> the two villages.",
+            "Can you <em>connect</em> me to the manager, please?",
+            "The bridge <em>connects</em> the old part of the city with the new district."
+        ],
+        russian: "соединять, связывать"
+    },
+    {
+        word: "royal",
+        transcription: "/ˈrɔɪəl/",
+        definition: "Relating to or belonging to a king or queen; of high status associated with a monarchy.",
+        examples: [
+            "The <em>royal</em> family lives in Buckingham Palace.",
+            "It was a <em>royal</em> wedding watched by millions.",
+            "The <em>Royal</em> Palace is open to visitors in the summer."
+        ],
+        russian: "королевский"
+    },
+    {
+        word: "inhabited",
+        transcription: "/ɪnˈhæbɪtɪd/",
+        definition: "Having people living in it; occupied by residents.",
+        examples: [
+            "The island has been <em>inhabited</em> for thousands of years.",
+            "Is this house <em>inhabited</em> or is it empty?",
+            "Some of the most remote villages are still <em>inhabited</em>."
+        ],
+        russian: "населённый, обитаемый"
+    },
+    {
+        word: "castle",
+        transcription: "/ˈkɑːsəl/",
+        definition: "A large fortified building or group of buildings, typically built in the past by royalty or nobility for defence.",
+        examples: [
+            "Edinburgh <em>Castle</em> sits on top of an extinct volcano.",
+            "The children loved exploring the old <em>castle</em>.",
+            "Many <em>castles</em> in Britain are now museums."
+        ],
+        russian: "замок"
+    },
+    {
+        word: "district",
+        transcription: "/ˈdɪstrɪkt/",
+        definition: "An area of a town or country that has particular features or is used for a particular purpose.",
+        examples: [
+            "We live in the business <em>district</em> of the city.",
+            "This is the oldest <em>district</em> in town.",
+            "The Lake <em>District</em> is a popular tourist destination."
+        ],
+        russian: "район"
+    },
+    {
+        word: "chemist's",
+        transcription: "/ˈkemɪsts/",
+        definition: "A shop where medicines are sold or prepared, and where you can buy toiletries and cosmetics. (British English = pharmacy)",
+        examples: [
+            "I need to go to the <em>chemist's</em> to buy some aspirin.",
+            "The <em>chemist's</em> on the corner closes at 6pm.",
+            "You can get this medicine at any <em>chemist's</em>."
+        ],
+        russian: "аптека"
+    },
+    {
+        word: "church",
+        transcription: "/tʃɜːtʃ/",
+        definition: "A building used for Christian religious worship and services.",
+        examples: [
+            "The old stone <em>church</em> was built in the 14th century.",
+            "We go to <em>church</em> every Sunday.",
+            "The <em>church</em> bells rang at noon."
+        ],
+        russian: "церковь"
+    },
+    {
+        word: "department store",
+        transcription: "/dɪˈpɑːtmənt stɔː/",
+        definition: "A large shop divided into several sections, each selling a different type of goods.",
+        examples: [
+            "Harrods is a famous <em>department store</em> in London.",
+            "We bought furniture at the <em>department store</em>.",
+            "The <em>department store</em> has everything from clothes to electronics."
+        ],
+        russian: "универмаг"
+    },
+    {
+        word: "river",
+        transcription: "/ˈrɪvə/",
+        definition: "A large natural flow of water that crosses an area of land and goes into the sea or a lake.",
+        examples: [
+            "The Thames is the longest <em>river</em> in England.",
+            "We had a picnic by the <em>river</em>.",
+            "The <em>river</em> flows through the centre of the city."
+        ],
+        russian: "река"
+    },
+    {
+        word: "square",
+        transcription: "/skweə/",
+        definition: "An open area in a town, usually in the shape of a square, often surrounded by buildings.",
+        examples: [
+            "Trafalgar <em>Square</em> is always full of tourists.",
+            "They met in the main <em>square</em> of the old town.",
+            "There's a beautiful fountain in the town <em>square</em>."
+        ],
+        russian: "площадь"
+    },
+    {
+        word: "mosque",
+        transcription: "/mɒsk/",
+        definition: "A building where Muslims go to pray and worship.",
+        examples: [
+            "The Blue <em>Mosque</em> in Istanbul is breathtaking.",
+            "They built a new <em>mosque</em> in our neighbourhood.",
+            "Prayers are held in the <em>mosque</em> five times a day."
+        ],
+        russian: "мечеть"
+    },
+    {
+        word: "temple",
+        transcription: "/ˈtempəl/",
+        definition: "A building used for the worship of a god or gods, especially in religions other than Christianity.",
+        examples: [
+            "We visited an ancient Buddhist <em>temple</em> in Thailand.",
+            "The <em>temple</em> was decorated with beautiful carvings.",
+            "Thousands of people visit the <em>temple</em> every year."
+        ],
+        russian: "храм"
+    },
+    {
+        word: "cross",
+        transcription: "/krɒs/",
+        definition: "(verb) To go from one side of something to the other, for example a road, river, or border.",
+        examples: [
+            "Look both ways before you <em>cross</em> the road.",
+            "We <em>crossed</em> the bridge and entered the old town.",
+            "It takes two hours to <em>cross</em> the desert."
+        ],
+        russian: "пересекать, переходить"
+    },
+    {
+        word: "gap",
+        transcription: "/ɡæp/",
+        definition: "A space or opening in something; a difference or distance between two things or ideas.",
+        examples: [
+            "There is a wide <em>gap</em> between the rich and the poor.",
+            "Mind the <em>gap</em> between the train and the platform.",
+            "She filled the <em>gap</em> in her knowledge by reading more."
+        ],
+        russian: "промежуток, разрыв, пробел"
+    },
+    {
+        word: "apart from",
+        transcription: "/əˈpɑːt frɒm/",
+        definition: "Except for; in addition to; besides.",
+        examples: [
+            "<em>Apart from</em> the weather, the holiday was perfect.",
+            "She speaks French and German, <em>apart from</em> English.",
+            "<em>Apart from</em> a few mistakes, your essay is very good."
+        ],
+        russian: "кроме, помимо"
+    },
+    {
+        word: "lorry",
+        transcription: "/ˈlɒri/",
+        definition: "A large, heavy motor vehicle for transporting goods. (British English = truck)",
+        examples: [
+            "A huge <em>lorry</em> blocked the narrow road.",
+            "The goods were delivered by <em>lorry</em>.",
+            "He drives a <em>lorry</em> for a living."
+        ],
+        russian: "грузовик"
+    },
+    {
+        word: "adventure",
+        transcription: "/ədˈventʃə/",
+        definition: "An unusual, exciting, and possibly dangerous experience or activity.",
+        examples: [
+            "Travelling alone is a real <em>adventure</em>.",
+            "The children loved reading <em>adventure</em> stories.",
+            "Our trip to the mountains was quite an <em>adventure</em>."
+        ],
+        russian: "приключение"
+    },
+    {
+        word: "impossible",
+        transcription: "/ɪmˈpɒsɪbəl/",
+        definition: "Not able to happen, exist, or be done; extremely difficult.",
+        examples: [
+            "It's <em>impossible</em> to please everyone.",
+            "The task seemed <em>impossible</em> at first.",
+            "Nothing is <em>impossible</em> if you work hard enough."
+        ],
+        russian: "невозможный"
+    },
+    {
+        word: "local",
+        transcription: "/ˈləʊkəl/",
+        definition: "Relating to a particular place or area, especially the area where you live.",
+        examples: [
+            "We buy vegetables from the <em>local</em> market.",
+            "The <em>local</em> people were very friendly.",
+            "She writes for the <em>local</em> newspaper."
+        ],
+        russian: "местный"
+    },
+    {
+        word: "middle-aged",
+        transcription: "/ˌmɪdəlˈeɪdʒd/",
+        definition: "Being between about 45 and 65 years old; in the middle period of life.",
+        examples: [
+            "A <em>middle-aged</em> man answered the door.",
+            "The hotel was popular with <em>middle-aged</em> couples.",
+            "She didn't feel <em>middle-aged</em> at all."
+        ],
+        russian: "среднего возраста"
+    },
+    {
+        word: "make sure",
+        transcription: "/meɪk ʃʊə/",
+        definition: "To check or do something so that you are certain about a situation; to ensure.",
+        examples: [
+            "<em>Make sure</em> you lock the door when you leave.",
+            "I called to <em>make sure</em> they received my letter.",
+            "<em>Make sure</em> you bring an umbrella — it might rain."
+        ],
+        russian: "убедиться, удостовериться"
+    },
+    {
+        word: "pray",
+        transcription: "/preɪ/",
+        definition: "To speak to God or a god in order to give thanks or to ask for help.",
+        examples: [
+            "They <em>pray</em> together every evening.",
+            "She <em>prayed</em> for good weather on her wedding day.",
+            "People come to the temple to <em>pray</em>."
+        ],
+        russian: "молиться"
+    },
+    {
+        word: "frightened",
+        transcription: "/ˈfraɪtənd/",
+        definition: "Feeling fear or anxiety; afraid of something.",
+        examples: [
+            "The little girl was <em>frightened</em> of the dark.",
+            "Don't be <em>frightened</em> — it's only a spider.",
+            "He looked <em>frightened</em> when he heard the noise."
+        ],
+        russian: "испуганный, напуганный"
+    },
+    {
+        word: "celebrate",
+        transcription: "/ˈselɪbreɪt/",
+        definition: "To do something special or enjoyable to mark an important event or occasion.",
+        examples: [
+            "We <em>celebrated</em> her birthday with a big party.",
+            "How do you <em>celebrate</em> New Year in your country?",
+            "They <em>celebrated</em> their victory with fireworks."
+        ],
+        russian: "праздновать, отмечать"
+    },
+    {
+        word: "environment",
+        transcription: "/ɪnˈvaɪrənmənt/",
+        definition: "The natural world of land, sea, air, plants, and animals; the conditions in which a person lives or works.",
+        examples: [
+            "We must protect the <em>environment</em> for future generations.",
+            "Pollution is harmful to the <em>environment</em>.",
+            "She works in a friendly <em>environment</em>."
+        ],
+        russian: "окружающая среда"
+    },
+    {
+        word: "waste of money",
+        transcription: "/weɪst əv ˈmʌni/",
+        definition: "Something that is not worth the money spent on it; an unnecessary expense.",
+        examples: [
+            "That gadget was a complete <em>waste of money</em>.",
+            "Don't buy it — it's a <em>waste of money</em>.",
+            "Some people think designer clothes are a <em>waste of money</em>."
+        ],
+        russian: "пустая трата денег"
+    },
+    {
+        word: "exciting",
+        transcription: "/ɪkˈsaɪtɪŋ/",
+        definition: "Causing great enthusiasm and eagerness; thrilling.",
+        examples: [
+            "The football match was really <em>exciting</em>.",
+            "She told us about her <em>exciting</em> trip to India.",
+            "What an <em>exciting</em> adventure!"
+        ],
+        russian: "захватывающий, волнующий"
+    },
+    {
+        word: "immediately",
+        transcription: "/ɪˈmiːdiətli/",
+        definition: "At once; without any delay; instantly.",
+        examples: [
+            "Please call me back <em>immediately</em>.",
+            "She <em>immediately</em> understood what he meant.",
+            "The ambulance arrived almost <em>immediately</em>."
+        ],
+        russian: "немедленно, сразу"
+    }
+];
+
+// ===== STATE =====
+let exploredSet = new Set();
+let currentModalWord = null;
+let fcIndex = 0;
+let fcOrder = [...Array(vocabData.length).keys()];
+let matchSelected = { left: null, right: null };
+let matchPairs = {};
+let scrambleStates = [];
+
+// ===== NAVIGATION =====
+function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+// ===== VOCAB GRID =====
+function renderVocabGrid() {
+    const grid = document.getElementById('vocabGrid');
+    grid.innerHTML = '';
+    vocabData.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'vocab-card' + (exploredSet.has(i) ? ' learned' : '');
+        card.innerHTML = `
+            <span class="card-icon">${exploredSet.has(i) ? '&#10003;' : '&#128269;'}</span>
+            <div class="word">${item.word}</div>
+            <div class="transcription">${item.transcription}</div>
+            <div class="short-def">${item.definition.substring(0, 55)}…</div>
+        `;
+        card.onclick = () => openModal(i);
+        grid.appendChild(card);
+    });
+}
+
+// ===== MODAL =====
+function openModal(index) {
+    const item = vocabData[index];
+    currentModalWord = item;
+    document.getElementById('modalWord').textContent = item.word;
+    document.getElementById('modalTrans').textContent = item.transcription;
+    document.getElementById('modalRussian').textContent = item.russian;
+    document.getElementById('modalDef').textContent = item.definition;
+    const exDiv = document.getElementById('modalExamples');
+    exDiv.innerHTML = item.examples.map(e => `<div class="ex-item">${e}</div>`).join('');
+    document.getElementById('modal').classList.add('open');
+    exploredSet.add(index);
+    document.getElementById('learnedWords').textContent = exploredSet.size;
+    updateProgress();
+    renderVocabGrid();
+    speakWord();
+}
+
+function closeModal(e) {
+    if (e.target === document.getElementById('modal')) {
+        document.getElementById('modal').classList.remove('open');
+    }
+}
+
+function speakWord() {
+    if (!currentModalWord) return;
+    const u = new SpeechSynthesisUtterance(currentModalWord.word);
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+}
+
+// ===== PROGRESS =====
+function updateProgress() {
+    const pct = (exploredSet.size / vocabData.length) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ===== FLASHCARDS =====
+function renderFlashcard() {
+    const i = fcOrder[fcIndex];
+    const item = vocabData[i];
+    document.getElementById('fcWord').textContent = item.word;
+    document.getElementById('fcTrans').textContent = item.transcription;
+    document.getElementById('fcRussian').textContent = item.russian;
+    document.getElementById('fcDef').textContent = item.definition;
+    document.getElementById('fcCounter').textContent = (fcIndex + 1) + ' / ' + vocabData.length;
+    document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+
+function nextCard() {
+    fcIndex = (fcIndex + 1) % vocabData.length;
+    renderFlashcard();
+}
+
+function prevCard() {
+    fcIndex = (fcIndex - 1 + vocabData.length) % vocabData.length;
+    renderFlashcard();
+}
+
+function speakCurrentCard() {
+    const item = vocabData[fcOrder[fcIndex]];
+    const u = new SpeechSynthesisUtterance(item.word);
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+}
+
+function shuffleFlashcards() {
+    for (let i = fcOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]];
+    }
+    fcIndex = 0;
+    renderFlashcard();
+}
+
+// ===== EXERCISE 1: MATCHING =====
+const matchData = [
+    { word: "bridge", def: "a structure over a river for crossing" },
+    { word: "castle", def: "a large old fortified building" },
+    { word: "mosque", def: "a building where Muslims pray" },
+    { word: "lorry", def: "a large vehicle for transporting goods (BrE)" },
+    { word: "chemist's", def: "a shop selling medicines (BrE)" },
+    { word: "frightened", def: "feeling fear or anxiety" },
+    { word: "environment", def: "the natural world around us" },
+    { word: "immediately", def: "at once, without delay" }
+];
+
+function renderMatch() {
+    const grid = document.getElementById('matchGrid');
+    const shuffledDefs = [...matchData].sort(() => Math.random() - 0.5);
+    grid.innerHTML = `
+        <div class="match-column" id="matchLeft">
+            <h4>Words</h4>
+            ${matchData.map((m, i) => `<div class="match-item" data-side="left" data-idx="${i}" onclick="selectMatch(this, 'left', ${i})">${m.word}</div>`).join('')}
+        </div>
+        <div class="match-column" id="matchRight">
+            <h4>Definitions</h4>
+            ${shuffledDefs.map((m, i) => `<div class="match-item" data-side="right" data-word="${m.word}" onclick="selectMatch(this, 'right', '${m.word}')">${m.def}</div>`).join('')}
+        </div>
+    `;
+    matchPairs = {};
+    matchSelected = { left: null, right: null };
+}
+
+function selectMatch(el, side, val) {
+    if (side === 'left') {
+        document.querySelectorAll('#matchLeft .match-item').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        matchSelected.left = { el, idx: val };
+    } else {
+        document.querySelectorAll('#matchRight .match-item').forEach(e => e.classList.remove('selected'));
+        el.classList.add('selected');
+        matchSelected.right = { el, word: val };
+    }
+    if (matchSelected.left !== null && matchSelected.right !== null) {
+        matchPairs[matchSelected.left.idx] = matchSelected.right.word;
+        matchSelected.left.el.style.opacity = '0.6';
+        matchSelected.right.el.style.opacity = '0.6';
+        matchSelected = { left: null, right: null };
+    }
+}
+
+function checkMatch() {
+    let correct = 0;
+    Object.entries(matchPairs).forEach(([idx, word]) => {
+        const leftEl = document.querySelector(`#matchLeft .match-item[data-idx="${idx}"]`);
+        const rightEl = document.querySelector(`#matchRight .match-item[data-word="${word}"]`);
+        if (matchData[idx].word === word) {
+            leftEl.className = 'match-item correct'; rightEl.className = 'match-item correct';
+            correct++;
+        } else {
+            leftEl.className = 'match-item wrong'; rightEl.className = 'match-item wrong';
+        }
+        leftEl.style.opacity = '1'; rightEl.style.opacity = '1';
+    });
+    document.getElementById('matchScore').innerHTML = `<span class="score-display">${correct} / ${matchData.length} correct</span>`;
+}
+
+function resetMatch() {
+    document.getElementById('matchScore').innerHTML = '';
+    renderMatch();
+}
+
+// ===== EXERCISE 2: FILL IN THE BLANKS =====
+const fillData = [
+    { sentence: "We walked across the old stone _____ to reach the other side of the river.", answer: "bridge" },
+    { sentence: "The _____ family lives in a palace and represents the country.", answer: "royal" },
+    { sentence: "This island has been _____ for over a thousand years.", answer: "inhabited" },
+    { sentence: "We need to go to the _____ to buy some medicine.", answer: "chemist's" },
+    { sentence: "Harrods is a famous _____ in London where you can find everything.", answer: "department store" },
+    { sentence: "_____ the weather, the holiday was perfect.", answer: "apart from" },
+    { sentence: "Travelling alone can be a real _____ — you never know what will happen.", answer: "adventure" },
+    { sentence: "We must protect the _____ for future generations.", answer: "environment" },
+    { sentence: "Please call me back _____. It's very urgent.", answer: "immediately" },
+    { sentence: "The little boy was _____ of the loud thunder.", answer: "frightened" }
+];
+
+function renderFill() {
+    const container = document.getElementById('fillSentences');
+    container.innerHTML = fillData.map((item, i) => {
+        const parts = item.sentence.split('_____');
+        return `<div class="fill-sentence">${i + 1}. ${parts[0]}<input type="text" id="fill-${i}" autocomplete="off" placeholder="...">${parts[1]}</div>`;
+    }).join('');
+}
+
+function checkFill() {
+    let correct = 0;
+    fillData.forEach((item, i) => {
+        const input = document.getElementById('fill-' + i);
+        const val = input.value.trim().toLowerCase();
+        if (val === item.answer.toLowerCase()) {
+            input.className = 'correct'; correct++;
+        } else {
+            input.className = 'wrong';
+            input.value = input.value + ' → ' + item.answer;
+        }
+        input.disabled = true;
+    });
+    document.getElementById('fillScore').innerHTML = `<span class="score-display">${correct} / ${fillData.length} correct</span>`;
+}
+
+function resetFill() {
+    document.getElementById('fillScore').innerHTML = '';
+    renderFill();
+}
+
+// ===== EXERCISE 3: MULTIPLE CHOICE =====
+const mcData = [
+    {
+        question: "What is a 'district'?",
+        options: ["A large vehicle for transport", "An area of a town with particular features", "A type of bridge", "A religious building"],
+        correct: 1
+    },
+    {
+        question: "Which word means 'to go from one side to the other'?",
+        options: ["connect", "gap", "cross", "pray"],
+        correct: 2
+    },
+    {
+        question: "What does 'waste of money' mean?",
+        options: ["A good investment", "Something not worth the cost", "A type of tax", "A way to save money"],
+        correct: 1
+    },
+    {
+        question: "A 'square' in a city is…",
+        options: ["a type of building", "a shape on the ground", "an open area surrounded by buildings", "a narrow street"],
+        correct: 2
+    },
+    {
+        question: "Which word describes someone aged about 45–65?",
+        options: ["elderly", "middle-aged", "young", "local"],
+        correct: 1
+    },
+    {
+        question: "What does 'make sure' mean?",
+        options: ["To invent something", "To check or ensure something", "To build something", "To discover something"],
+        correct: 1
+    },
+    {
+        question: "A 'temple' is a building used for…",
+        options: ["shopping", "living", "religious worship", "government"],
+        correct: 2
+    },
+    {
+        question: "Which word means 'thrilling and causing enthusiasm'?",
+        options: ["impossible", "frightened", "exciting", "local"],
+        correct: 2
+    }
+];
+
+function renderMC() {
+    const container = document.getElementById('mcQuestions');
+    container.innerHTML = mcData.map((q, qi) => `
+        <div class="mc-question" data-qi="${qi}">
+            <div class="q-text">${qi + 1}. ${q.question}</div>
+            <div class="mc-options">
+                ${q.options.map((opt, oi) => `
+                    <label class="mc-option" data-qi="${qi}" data-oi="${oi}" onclick="selectMC(${qi}, ${oi}, this)">
+                        <input type="radio" name="mc-${qi}" value="${oi}"> ${opt}
+                    </label>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectMC(qi, oi, el) {
+    document.querySelectorAll(`.mc-option[data-qi="${qi}"]`).forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+}
+
+function checkMC() {
+    let correct = 0;
+    mcData.forEach((q, qi) => {
+        const selected = document.querySelector(`input[name="mc-${qi}"]:checked`);
+        const opts = document.querySelectorAll(`.mc-option[data-qi="${qi}"]`);
+        if (selected) {
+            const val = parseInt(selected.value);
+            if (val === q.correct) {
+                opts[val].classList.add('correct'); correct++;
+            } else {
+                opts[val].classList.add('wrong');
+                opts[q.correct].classList.add('correct');
+            }
+        } else {
+            opts[q.correct].classList.add('correct');
+        }
+        opts.forEach(o => o.style.pointerEvents = 'none');
+    });
+    document.getElementById('mcScore').innerHTML = `<span class="score-display">${correct} / ${mcData.length} correct</span>`;
+}
+
+function resetMC() {
+    document.getElementById('mcScore').innerHTML = '';
+    renderMC();
+}
+
+// ===== EXERCISE 4: UNSCRAMBLE =====
+const scrambleSentences = [
+    { words: ["We", "crossed", "the", "bridge", "to", "reach", "the", "castle."] },
+    { words: ["The", "local", "people", "celebrate", "this", "festival", "every", "year."] },
+    { words: ["Make", "sure", "you", "pray", "before", "entering", "the", "temple."] },
+    { words: ["Apart", "from", "the", "river,", "there", "is", "a", "beautiful", "square."] },
+    { words: ["It", "is", "impossible", "to", "cross", "this", "gap", "immediately."] }
+];
+
+function renderScramble() {
+    scrambleStates = scrambleSentences.map(() => []);
+    const container = document.getElementById('scrambleItems');
+    container.innerHTML = scrambleSentences.map((s, si) => {
+        const shuffled = [...s.words].sort(() => Math.random() - 0.5);
+        return `
+            <div style="margin-bottom:1.8rem;">
+                <div style="font-weight:600; margin-bottom:0.5rem; color:var(--secondary);">${si + 1}.</div>
+                <div class="scramble-area" id="scramble-area-${si}" onclick="removeFromArea(event, ${si})"></div>
+                <div class="scramble-bank" id="scramble-bank-${si}">
+                    ${shuffled.map((w, wi) => `<span class="scramble-tile" data-si="${si}" data-w="${w}" onclick="addToArea(${si}, this)">${w}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function addToArea(si, tile) {
+    const word = tile.dataset.w;
+    scrambleStates[si].push(word);
+    tile.classList.add('placed');
+    const area = document.getElementById('scramble-area-' + si);
+    const span = document.createElement('span');
+    span.className = 'scramble-tile in-answer';
+    span.textContent = word;
+    span.dataset.w = word;
+    span.onclick = function() { removeWord(si, word, this, tile); };
+    area.appendChild(span);
+}
+
+function removeWord(si, word, answerTile, bankTile) {
+    const idx = scrambleStates[si].indexOf(word);
+    if (idx > -1) scrambleStates[si].splice(idx, 1);
+    answerTile.remove();
+    if (bankTile) bankTile.classList.remove('placed');
+    else {
+        const bank = document.getElementById('scramble-bank-' + si);
+        const tiles = bank.querySelectorAll('.scramble-tile');
+        for (const t of tiles) {
+            if (t.dataset.w === word && t.classList.contains('placed')) {
+                t.classList.remove('placed');
+                break;
+            }
+        }
+    }
+}
+
+function removeFromArea(e, si) {
+    if (e.target.classList.contains('in-answer')) {
+        const word = e.target.dataset.w;
+        const idx = scrambleStates[si].indexOf(word);
+        if (idx > -1) scrambleStates[si].splice(idx, 1);
+        e.target.remove();
+        const bank = document.getElementById('scramble-bank-' + si);
+        const tiles = bank.querySelectorAll('.scramble-tile');
+        for (const t of tiles) {
+            if (t.dataset.w === word && t.classList.contains('placed')) {
+                t.classList.remove('placed');
+                break;
+            }
+        }
+    }
+}
+
+function checkScramble() {
+    let correct = 0;
+    scrambleSentences.forEach((s, si) => {
+        const area = document.getElementById('scramble-area-' + si);
+        const isCorrect = scrambleStates[si].join(' ') === s.words.join(' ');
+        area.style.borderColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+        area.style.background = isCorrect ? 'var(--success-light)' : 'var(--danger-light)';
+        if (isCorrect) correct++;
+        else {
+            const hint = document.createElement('div');
+            hint.style.cssText = 'font-size:0.85rem;color:var(--muted);margin-top:0.4rem;';
+            hint.textContent = 'Correct: ' + s.words.join(' ');
+            area.parentElement.appendChild(hint);
+        }
+    });
+    document.getElementById('scrambleScore').innerHTML = `<span class="score-display">${correct} / ${scrambleSentences.length} correct</span>`;
+}
+
+function resetScramble() {
+    document.getElementById('scrambleScore').innerHTML = '';
+    renderScramble();
+}
+
+// ===== EXERCISE 5: GUESS THE WORD =====
+const wbData = [
+    { clue: "A structure over a river that allows people to cross", answer: "bridge" },
+    { clue: "A building where Christians worship", answer: "church" },
+    { clue: "Feeling fear or anxiety", answer: "frightened" },
+    { clue: "An open area in a town centre", answer: "square" },
+    { clue: "Not able to happen or be done", answer: "impossible" },
+    { clue: "To do something special to mark an occasion", answer: "celebrate" },
+    { clue: "Relating to the area where you live", answer: "local" },
+    { clue: "A large vehicle for transporting goods (British)", answer: "lorry" },
+    { clue: "To speak to God or a god to give thanks", answer: "pray" },
+    { clue: "Something not worth the cost", answer: "waste of money" }
+];
+
+function renderWB() {
+    const container = document.getElementById('wbRows');
+    container.innerHTML = wbData.map((item, i) => `
+        <div class="word-builder-row">
+            <span class="wb-number">${i + 1}</span>
+            <span class="wb-clue">${item.clue}</span>
+            <input type="text" class="wb-input" id="wb-${i}" autocomplete="off" placeholder="type the word…">
+        </div>
+    `).join('');
+}
+
+function checkWB() {
+    let correct = 0;
+    wbData.forEach((item, i) => {
+        const input = document.getElementById('wb-' + i);
+        const val = input.value.trim().toLowerCase();
+        if (val === item.answer.toLowerCase()) {
+            input.className = 'wb-input correct'; correct++;
+        } else {
+            input.className = 'wb-input wrong';
+            input.value = input.value + ' → ' + item.answer;
+        }
+        input.disabled = true;
+    });
+    document.getElementById('wbScore').innerHTML = `<span class="score-display">${correct} / ${wbData.length} correct</span>`;
+}
+
+function resetWB() {
+    document.getElementById('wbScore').innerHTML = '';
+    renderWB();
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+    renderVocabGrid();
+    renderFlashcard();
+    renderMatch();
+    renderFill();
+    renderMC();
+    renderScramble();
+    renderWB();
+});
+
+// close modal on Escape
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('modal').classList.remove('open');
+});
+</script>
+</body>
+</html>
